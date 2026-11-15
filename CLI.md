@@ -1,0 +1,95 @@
+# Command-line reference
+
+```text
+tift [OPTIONS] [PATHS]...
+```
+
+Paths can name files and directories. With no paths, the current directory is scanned recursively for `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.dtx`, and `.ins`. Use one `-` input to read stdin. `--stdin-filename` supplies its file kind and path for configuration and overrides. TikZ source fragments use ordinary TeX formatting, including paths, loops, math, and project declarations.
+
+## Input and output modes
+
+| Option | Behavior |
+|---|---|
+| `--check` | Preserve inputs and return 1 when formatting differs |
+| `--diff` | Preserve inputs and print a unified diff; return 1 when it differs |
+| `--print`, `-p` | Print one formatted input to stdout |
+| `--output PATH`, `-o PATH` | Write one formatted input to a separate file |
+| `--backup[=N]` | Keep rotating original copies for changed in-place files |
+| `--fail-on-change` | Return 1 when content changes, including after writes |
+| `--stdin-filename PATH` | Select stdin type, configuration, and overrides through a virtual path |
+| `--lines RANGES`, `-n RANGES` | Format one-based selected lines |
+
+Without a preview or separate-output mode, files are formatted in place. `--check` and `--diff` can be combined. `--print` conflicts with both. `--output` conflicts with preview modes and backups; `--backup` also conflicts with preview modes. Print and output require one input. The destination directory must already exist.
+
+```sh
+tift --check .
+tift --diff main.tex chapters/
+tift --print main.tex
+tift - --stdin-filename main.tex < main.tex
+tift -o formatted.tex main.tex
+tift --backup=3 main.tex
+tift --lines '3,7-12,!9' main.tex
+```
+
+Range expressions accept single lines, closed ranges, comma-separated selections, and `!` exclusions. Unselected physical lines retain their bytes. Cross-boundary transformations are retained as original source and produce warnings; select the complete paragraph or block when necessary.
+
+## Configuration and layout
+
+| Option | Behavior |
+|---|---|
+| `--config PATH` | Read this TOML file |
+| `--no-config` | Use built-in defaults plus CLI options |
+| `--show-config`, `--args` | Print effective settings for one target without formatting it |
+| `--indent-width N` | Set spaces per level; 1–256 |
+| `--tabs` | Use tab indentation |
+| `--wrap` | Enable configured prose wrapping |
+| `--rewrap` | Join eligible old prose lines, then wrap them to the configured width |
+| `--no-wrap`, `--nowrap` | Preserve prose line breaks |
+| `--wrap-width N` | Set a positive prose/display width; enable prose reflow separately |
+| `--modify-line-breaks` | Enable configured structural break rules |
+| `--replacement-only` | Run replacement stages without other formatting |
+
+`--config` conflicts with `--no-config`; `--wrap`, `--rewrap`, and `--no-wrap` are mutually exclusive. `--show-config` excludes formatting and trace modes. It accepts a virtual path and reports configuration sources, matched overrides, and exclusions. Root comments and source declarations are resolved during actual formatting.
+
+```sh
+tift --rewrap --wrap-width 88 main.tex
+tift --print - --stdin-filename package.dtx < package.dtx
+```
+
+BibTeX normalization, sorting, column justification, algorithm2e, and expl3 settings are configured in TOML. See [BibTeX and BibLaTeX](BibTeX), [code formatting](Code-Formatting), and the [configuration reference](Configuration).
+
+## Performance and diagnostics
+
+| Option | Behavior |
+|---|---|
+| `--threads N`, `-j N` | Positive maximum parallel worker count |
+| `--no-cache` | Disable persistent result-cache reads and writes |
+| `--cache-dir PATH` | Set the cache directory relative to the current working directory |
+| `--trace` | Show stage changes, byte counts, and timing on stderr |
+| `--trace-detail` | Also show changed text and structural/rule context |
+| `--quiet`, `-q` | Suppress summaries and warnings; errors remain visible |
+
+Trace and line-range modes run the formatter directly. Parallel output is sorted by path. See [cache and tracing](Cache-and-Tracing).
+
+## Generated help
+
+`--help` and `--version` print program information. `--completion SHELL` generates Bash, Elvish, Fish, PowerShell, or Zsh source. `--man` generates a roff manual page. Completion and man options are exclusive and do not require source files or configuration.
+
+```sh
+tift --completion bash > tift.bash
+tift --man > tift.1
+```
+
+## Exit codes and writes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success or already formatted |
+| `1` | Changes detected by check, diff, or fail-on-change |
+| `2` | Argument, configuration, input, or formatting error |
+
+Summaries and diagnostics go to stderr. Formatted text, diffs, completion source, and the manual go to stdout. A file with an unsafe structural error remains unchanged; valid batch files continue.
+
+Changed files use a temporary file in the same directory for atomic replacement, preserve permissions, and check that original contents have not changed concurrently. Separate output also checks the destination. BOMs, line endings, and final-newline state are preserved by default.
+
+Backups are created only for changed in-place inputs. `--backup` defaults to one copy. `--backup=N` accepts 1–1000: `.bak` is newest, followed by `.bak.1`, `.bak.2`, and so on. Reducing N retains old files outside the selected slots.
