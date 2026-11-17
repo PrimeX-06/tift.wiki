@@ -88,7 +88,7 @@ preserve-line-breaks = true
 tift --rewrap --wrap-width 88 main.tex
 ```
 
-Sentence splitting retains old breaks within each sentence by default. Setting `preserve-line-breaks = false` permits joining during sentence-only layout; an active wrapping stage retains the boundaries it receives. `wrap.when` and `sentences.when` control stage order.
+Sentence splitting retains old breaks within each sentence by default. Setting `preserve-line-breaks = false` permits joining during sentence-only layout; an active wrapping stage retains the boundaries it receives. `wrap.stage` and `sentences.stage` control stage order.
 
 `comments = true` wraps long standalone and trailing comments with retained markers and indentation. `prose-commands` permits custom commands at prose starts. `text-commands` controls ordinary-text parameter selection; `[]` disables it. `break-chars = ['-']` permits tight width-triggered punctuation breaks with spacing-preserving comments.
 
@@ -99,12 +99,12 @@ Known key-setting commands such as `\pgfkeys`, `\tikzset`, and `\pgfplotsset` ca
 ```toml
 [arguments]
 mode = "auto"
-line-width = 88
+columns = 88
 split-equals = true
 
 [arguments.rules.includegraphics]
 optional-argument = 0
-line-width = 60
+columns = 60
 ```
 
 Explicit `mode = "expand"` requests multiline layout; `"preserve"` keeps the selected argument. Brace `argument` and bracket `optional-argument` indices start at zero. Nested selected commands are formatted from the inside out. Groups, escaped separators, math, literal data, and filename content retain their boundaries.

@@ -4,19 +4,21 @@
 
 Check `cargo install --list` and ensure Cargo's `bin` directory is on `PATH`. On Windows this is normally `%USERPROFILE%\.cargo\bin`; on Unix it is normally `~/.cargo/bin`. A checkout build produces `target/release/tift` or `target\release\tift.exe`.
 
-For linker errors, install the platform's native build tools. To select the minimum compiler explicitly, use `cargo +1.90.0 build --release --locked`.
+For linker errors, install the platform's native build tools. To select the minimum compiler explicitly, use `cargo +1.99.1 build --release --locked`.
 
 ## A width setting has no effect
 
 `wrap.columns` and `--wrap-width` set the column budget. Enable prose wrapping with `wrap.mode = "wrap"` / `--wrap` to retain old line boundaries, or `wrap.mode = "rewrap"` / `--rewrap` to join old lines before wrapping. Inline math, literals, or unsupported arguments may exceed the target width. Displayed formulas use the width independently while `[math] enabled = true`.
 
-Argument layout needs `arguments.line-width`, an active wrap width, or `mode = "expand"`. A preserved named rule overrides automatic expansion.
+Argument layout needs `arguments.columns`, an active wrap width, or `mode = "expand"`. A preserved named rule overrides automatic expansion.
 
 ## The expected configuration is missing
 
 Run `tift --show-config main.tex` to inspect configuration sources and matching overrides. Discovery stops at the nearest `tift.toml`, a Git root, or filesystem root. A nearer configuration takes over as a whole; use `extend` for inheritance. A personal configuration is used only when project discovery finds none.
 
 Paths and patterns are relative to the configuration declaring them. Arrays replace inherited arrays. Command-line options take precedence. Use `--config PATH` for explicit selection or `--no-config` for defaults.
+
+Generate a starting file with `tift --dump-config > tift.toml`. Field names are exact and unknown fields are rejected. Width settings use `wrap.columns` and `arguments.columns`; text-stage settings use `wrap.stage` and `sentences.stage`. The [configuration reference](Configuration) lists the accepted names and values.
 
 ## A chapter's custom environment is misread
 
@@ -49,6 +51,8 @@ Formatting falls back to actual processing for corrupt records or unavailable st
 ## Source is preserved with a warning
 
 Conservative protection applies to uncertain macro, conditional, expl3, and dynamic catcode syntax. Use `--trace-detail --print main.tex` to inspect the stage and retained source. Add a precise signature or raw protection rule for custom grammar. Compile the document when its layout relies on unusual execution-dependent source.
+
+A structural error causes the complete file to retain its original bytes and the CLI to exit with status 2. This is an unsuccessful formatting result. The source may contain an error, or it may use valid syntax beyond the parser's current coverage. Located diagnostics and a minimal reproducer help distinguish those cases. Error recovery alone verifies preservation of data.
 
 ## Reporting a bug
 

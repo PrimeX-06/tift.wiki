@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-tift = "0.1.2"
+tift = "0.1.3"
 ```
 
 ```rust
@@ -25,7 +25,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Rust 1.90.0 is the minimum version. `Config::default()` selects built-in settings. `Config::from_toml` parses values; `compile_config` and `CompiledConfig::new` validate and compile rules. Reuse compiled configuration across documents.
+Rust 1.99.1 is the minimum version. `Config::default()` selects built-in settings. `Config::from_toml` parses values; `compile_config` and `CompiledConfig::new` validate and compile rules. Reuse compiled configuration across documents.
 
 ## Public types
 
@@ -34,6 +34,7 @@ Rust 1.90.0 is the minimum version. `Config::default()` selects built-in setting
 | `FileKind::{Tex, Tikz, Style, Class, Bibtex, Dtx, Ins}` | Select source kind |
 | `FileKind::from_path` | Recognize supported extensions case-insensitively |
 | `Config` | Serializable typed configuration |
+| `Config::default_toml()` | Generate an editable TOML file with built-in settings |
 | `CompiledConfig` | Validated configuration with compiled rules |
 | `format` | Format a source string |
 | `FormatOutput` | Formatted text and diagnostics |
@@ -43,6 +44,10 @@ Rust 1.90.0 is the minimum version. `Config::default()` selects built-in setting
 | `FormatError` | Syntax or replacement failure |
 
 Diagnostic spans are byte ranges; respect UTF-8 boundaries when displaying excerpts. Keep warnings visible to the caller when conservative source handling matters.
+
+Structural errors return the original source bytes in `FormatOutput.text` with error diagnostics. A later-stage structural failure rolls the complete file back and discards its edit trace. Replacement execution failures remain `FormatError` results. An unchanged error result counts as unsuccessful formatting.
+
+`source_model::SourceModel::analyze` exposes the immutable source, lexical partition, declarations, signatures and resolved rules used by formatting. `reconstruct()` reproduces the input bytes. `SourceModel::parse_bytes` accepts arbitrary bytes, including invalid UTF-8, and reports encoding errors through a `ByteSourceModel`. See [source analysis](Source-Analysis) for alias inference and rule precedence.
 
 ## Selected lines
 

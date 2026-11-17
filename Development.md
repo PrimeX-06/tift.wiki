@@ -1,6 +1,6 @@
 # Building from source
 
-The checkout selects Rust 1.90.0. To build with your installed stable toolchain:
+The checkout selects Rust 1.99.1. To build with your installed stable toolchain:
 
 ```sh
 cargo +stable build --release --locked

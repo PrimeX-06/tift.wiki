@@ -78,9 +78,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.90.0
+      - uses: dtolnay/rust-toolchain@1.99.1
       - name: Install tift
-        run: cargo install tift --version 0.1.2 --locked --registry crates-io
+        run: cargo install tift --version 0.1.3 --locked --registry crates-io
       - name: Check formatting
         run: tift --no-cache --check .
 ```

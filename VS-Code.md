@@ -4,10 +4,10 @@ Use tift through LaTeX Workshop's configurable `latexindent` adapter. The adapte
 
 ## Install and select the executable
 
-Install tift with Rust 1.90.0 or later:
+Install tift with Rust 1.99.1 or later:
 
 ```sh
-cargo install tift --version 0.1.2 --locked --registry crates-io
+cargo install tift --version 0.1.3 --locked --registry crates-io
 tift --version
 ```
 

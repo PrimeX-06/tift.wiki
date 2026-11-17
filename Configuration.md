@@ -2,7 +2,9 @@
 
 Start with the [configuration setup guide](Configuration-Guide) for the `tift.toml` filename, project and personal locations, TOML syntax, a complete project example, inheritance, overrides, and configuration inspection.
 
-Configuration files are UTF-8 TOML. Field names use kebab case. Unspecified values inherit built-in defaults. Print those defaults with `cargo run --example print_config`; [annotated configuration](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml) contains an annotated configuration.
+Configuration files are UTF-8 TOML. Field names use kebab case. Unspecified values inherit built-in defaults. Generate an editable default file with `tift --dump-config > tift.toml`; [annotated configuration](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml) contains a shorter practical example.
+
+Settings are grouped by responsibility: layout (`indent`, `whitespace`, `breaks`, `wrap`, `sentences`, `arguments`, `alignment`, `math`, `code`); source recognition (`syntax`, `protect`); bibliography (`bibtex`); project selection (`files`, `overrides`, `extend`); runtime (`cache`); text edits (`replacements`, `replacement-only`). Package-derived environment lists are omitted from generated TOML and stay dynamic. An explicit list replaces the built-in and package-provided entries.
 
 ## Indentation
 
@@ -39,7 +41,7 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `backtrack-limit` | `1000000` | Enhanced regex backtracking budget |
 | `spaces-before`, `spaces-after` | `1` | Spacing around delimiters |
 | `spaces-before-row-break` | `1` | Spacing before row terminators |
-| `align-double-backslash` | `true` | Align row terminators |
+| `align-row-breaks` | `true` | Align row terminators |
 | `align-last-row-break` | `false` | Include the final row terminator |
 | `align-content-after-row-break` | `false` | Align content after row terminators |
 | `spaces-after-row-break` | `1` | Spacing before trailing content |
@@ -53,7 +55,7 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `dont-measure-literals` | `[]` | Exact cell strings omitted from measurement |
 | `dont-measure-largest` | `false` | Exclude the largest measured cells |
 
-All fields above belong under `[alignment]`. A named rule accepts the corresponding partial options. Aliases `width-mode`, `align-final-double-backslash`, `align-content-after-double-backslash`, and `spaces-after-double-backslash` are accepted in alignment tables.
+All fields above belong under `[alignment]`. A named rule accepts the corresponding partial options. Field names are exact; unknown spellings produce a configuration error.
 
 `alignment.enabled = false` disables the alignment pass. An explicit `environments` array replaces the default selection; named rules can enable or disable individual supported blocks. The name `matrix` controls both matrix environments and TikZ matrix command bodies. Quote starred names in TOML:
 
@@ -86,7 +88,7 @@ justification = "left"
 |---|---|---|
 | `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
 | `wrap.columns` | `80` | Target width, including indentation |
-| `wrap.when` | `"before"` | `"before"` or `"after"` text-layout stage |
+| `wrap.stage` | `"before"` | `"before"` or `"after"` text-layout stage |
 | `wrap.comments` | `false` | Reflow comment-only lines and long trailing comments; `wrap` retains old boundaries and `rewrap` joins matching comment lines |
 | `wrap.prose-commands` | `[]` | Additional command names eligible at the start of prose lines |
 | `wrap.text-commands` | unset | Use safe built-in ordinary-text parameter selection during wrapping; an explicit list limits selection and `[]` disables it |
@@ -96,10 +98,10 @@ justification = "left"
 | `wrap.end-before-pattern` | unset | Regex before which a prose block ends |
 | `wrap.follow-pattern` | unset | Regex matching the preceding line's end |
 | `wrap.separator` | `""` | Use source line endings, or explicit LF/CRLF/comment separators |
-| `wrap.huge` | `"overflow"` | Keep long words intact, or `"break"` at grapheme boundaries |
+| `wrap.long-words` | `"overflow"` | Keep long words intact, or `"break"` at grapheme boundaries |
 | `sentences.enabled` | `false` | Split prose at sentence boundaries |
 | `sentences.preserve-line-breaks` | `true` | Retain existing line breaks within a sentence; `false` permits joining outside an active wrap stage |
-| `sentences.when` | `"before"` | Sentence-layout stage |
+| `sentences.stage` | `"before"` | Sentence-layout stage |
 | `sentences.abbreviations` | common English abbreviations | Array replacing the built-in abbreviation list |
 | `sentences.begin-pattern` | unset | Regex selecting a following sentence start |
 | `sentences.end-pattern` | built-in punctuation | Regex selecting sentence endings |
@@ -127,25 +129,25 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | Field | Default | Behavior |
 |---|---|---|
 | `arguments.mode` | `"auto"` | `"auto"`, `"preserve"`, or explicit `"expand"` |
-| `arguments.line-width` | unset | Positive display-column budget, including indentation and surrounding source |
+| `arguments.columns` | unset | Positive display-column budget, including indentation and surrounding source |
 | `arguments.commands` | `pgfkeys`, `tikzset`, `pgfplotsset`, common package key-setting commands, and expl3 key lists | Selected command names without a backslash |
 | `arguments.split-commas` | `true` | Expand at commas owned by the selected argument |
 | `arguments.split-equals` | `false` | Allow a break after the first top-level equals in an item |
 | `arguments.rules.<name>.argument` | `0` | Zero-based brace argument index, below 256 |
 | `arguments.rules.<name>.optional-argument` | unset | Select a zero-based optional bracket argument instead, below 256; requires a known signature or explicit optional syntax |
 
-Named rules also accept `mode`, `line-width`, `split-commas`, and `split-equals` as overrides. A named rule selects its command even when absent from `commands`. Width precedence is the named rule, `arguments.line-width`, then `wrap.columns` when `wrap.mode` is `"wrap"` or `"rewrap"`. `wrap.columns` or `--wrap-width` alone does not activate argument layout. `auto` without a width leaves existing layout intact; fitting groups also retain their existing source lines. `preserve` always retains them. `expand` explicitly selects multiline layout without needing a width.
+Named rules also accept `mode`, `columns`, `split-commas`, and `split-equals` as overrides. A named rule selects its command even when absent from `commands`. Width precedence is the named rule, `arguments.columns`, then `wrap.columns` when `wrap.mode` is `"wrap"` or `"rewrap"` or `"rewrap"`. `wrap.columns` or `--wrap-width` alone does not activate argument layout. `auto` without a width leaves existing layout intact; fitting groups also retain their existing source lines. `preserve` always retains them. `expand` explicitly selects multiline layout without needing a width.
 
 With `wrap` or `rewrap`, `includegraphics` and its starred form use their first optional argument as an automatic key/value layout target. The source-line budget inherits `wrap.columns` and includes the command prefix and text after the selected group; calls whose existing lines fit retain their layout. Filenames retain their content. Explicit rules replace the automatic selection: include `optional-argument = 0` when overriding option width or forcing option expansion. A `preserve` rule disables automatic expansion. Nested selected command arguments are laid out from the inside out, retaining each command's own mode, width and protected ranges. Explicit `expand` requires an available comma or enabled equals break; indivisible single items retain their layout.
 
 ```toml
 [arguments]
-line-width = 88
+columns = 88
 split-equals = true
 
 [arguments.rules.customkeys]
 argument = 1
-line-width = 60
+columns = 60
 ```
 
 At 25 columns, `\pgfkeys{alpha={one}, beta={two}, gamma={three}}` becomes:
@@ -411,7 +413,7 @@ find = '(?<=\b)colour\b'
 replace = 'color'
 regex = true
 engine = "enhanced"
-when = "after"
+stage = "after"
 scope = "unprotected"
 count = 1
 backtrack-limit = 1000000
@@ -435,6 +437,18 @@ These options belong under `[bibtex]` and apply to `.bib` files.
 | `case-sensitive` | `false` | Case-sensitive sorting when enabled |
 
 Assignment normalization is enabled by default; set `normalize = false` to use uniform assignment spacing. Entry types and regular field names preserve source case by default. `name-case = "lower"` or `"upper"` selects uniform case independently of assignment layout. Field ordering and entry sorting can be configured independently and default to preserving authored order. Citation keys, macro references, value expressions, raw fields, and protected spans retain their data. Definitions and outside comments form sorting boundaries; linked bibliography entries retain their source-relative precedence. See [BibTeX and BibLaTeX](BibTeX) for complete examples and comparison rules.
+
+Data cleanup is selected under `[bibtex.cleanup]`. Its `enabled` switch and each operation default to `false`; `max-authors` is unset. Select the operations the project needs:
+
+```toml
+[bibtex.cleanup]
+enabled = true
+months = true
+remove-duplicate-fields = true
+remove-empty-fields = true
+```
+
+Other operations are `sentence-case-titles`, `merge-duplicate-entries`, `normalize-urls`, `escape-special-characters`, `generate-missing-keys`, and a positive `max-authors` limit. Cleanup preserves conflicting values and existing citation keys. Its [complete option reference](BibTeX#optional-data-cleanup) describes merge boundaries, literal values and conservative diagnostics.
 
 ## Code and docstrip layout
 
@@ -492,12 +506,12 @@ mode = "preserve"
 
 [arguments]
 mode = "auto"
-line-width = 100
+columns = 100
 ```
 
 Save it as `tift.toml` in the project directory, then use `tift --diff .` to inspect changes or `tift .` to format the selected files. The same TOML fields are accepted in a personal configuration.
 
-`tift --show-config path/to/paper.tex` (alias `--args`) prints merged TOML with configuration sources, matching override count, and exclusion status. Virtual paths and `--stdin-filename` are accepted. This view does not read the source; root comments, input declarations, and sibling list inference are applied during actual formatting. `--trace` writes per-file stage changes, byte counts, and durations to stderr. See the README for output paths, backups, completion generation, and exit codes.
+`tift --show-config path/to/paper.tex` prints merged TOML with configuration sources, matching override count, and exclusion status. Virtual paths and `--stdin-filename` are accepted. This view does not read the source; root comments, input declarations, and sibling list inference are applied during actual formatting. `--trace` writes per-file stage changes, byte counts, and durations to stderr. See the README for output paths, backups, completion generation, and exit codes.
 
 `[cache]` controls the CLI's persistent formatting-result files and defaults to
 `enabled = true`. Set `enabled = false` or pass `--no-cache` to disable reading and

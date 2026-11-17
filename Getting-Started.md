@@ -2,7 +2,7 @@
 
 ## Requirements
 
-A platform archive from [GitHub Releases](https://github.com/PrimeX-06/tift/releases) contains a ready-to-run executable. Cargo installation and source builds use Rust 1.90.0 or later with native build tools. On Windows, install the Visual Studio C++ Build Tools and Windows SDK. On macOS, install Xcode Command Line Tools. On Linux, install your distribution's C/C++ compiler and linker packages. TeX and Perl are optional for formatting source; a TeX distribution is useful for checking rendered documents.
+A platform archive from [GitHub Releases](https://github.com/PrimeX-06/tift/releases) contains a ready-to-run executable. Cargo installation and source builds use Rust 1.99.1 or later with native build tools. On Windows, install the Visual Studio C++ Build Tools and Windows SDK. On macOS, install Xcode Command Line Tools. On Linux, install your distribution's C/C++ compiler and linker packages. TeX and Perl are optional for formatting source; a TeX distribution is useful for checking rendered documents.
 
 ## Installation
 
@@ -18,18 +18,18 @@ For a platform binary, choose the Windows x86_64 ZIP, Linux x86_64 tar archive, 
 To install from the release source:
 
 ```sh
-cargo +1.90.0 install --git https://github.com/PrimeX-06/tift.git --tag v0.1.2 --locked tift
+cargo +1.99.1 install --git https://github.com/PrimeX-06/tift.git --tag v0.1.3 --locked tift
 ```
 
 For a local checkout:
 
 ```sh
-git clone --branch v0.1.2 https://github.com/PrimeX-06/tift.git
+git clone --branch v0.1.3 https://github.com/PrimeX-06/tift.git
 cd tift
 cargo install --path . --locked
 ```
 
-The checkout selects Rust 1.90.0 through `rust-toolchain.toml`, including rustfmt and clippy. Rustup downloads missing components. To build a local executable:
+The checkout selects Rust 1.99.1 through `rust-toolchain.toml`, including rustfmt and clippy. Rustup downloads missing components. To build a local executable:
 
 ```sh
 cargo build --release --locked

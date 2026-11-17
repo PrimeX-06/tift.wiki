@@ -46,6 +46,8 @@ Source order, earlier imports, scoped bindings, `edef`/`xdef` snapshots, and `le
 
 Fixed literal LaTeX definitions and supported xparse `m`, `o`, and `O{default}` slots supply header signatures. List wrappers, supported ordinary tcolorbox factories, raw-code factories, and fixed command definitions contribute context.
 
+Zero-argument literal definitions can alias environment boundaries, including `\def\bea{\begin{equation}}` and `\def\eea{\end{equation}}`. Their calls retain their original spelling and receive the environment's indentation, alignment and mathematical formatting. Declaration order, scopes and imported bindings control the active meaning. Explicit `syntax.environment-aliases` settings take priority. Parameterized, cyclic or ambiguous bindings keep conservative protection and produce located diagnostics; [source analysis](Source-Analysis) describes these limits.
+
 For custom syntax, explicit TOML settings take precedence:
 
 ```toml

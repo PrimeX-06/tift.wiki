@@ -43,6 +43,8 @@ The algorithm stage preserves math-mode `\;` and formula source while laying out
 
 The enabled stage uses expl3's ignored source whitespace. Expl3 protection applies when the switch is disabled. Dynamic catcode regions, literal content, configured raw regions, and formatting directives remain protected.
 
+Fixed character-category assignments such as `\char_set_catcode_other:N \%` enter the same scoped protection as primitive `\catcode` assignments. The affected source retains its exact bytes until the enclosing scope restores the category codes.
+
 ## Documented source and installation scripts
 
 Directory scans and single-file formatting recognize `.dtx`, `.fdd`, and `.ins`. `.fdd` uses the documented TeX source workflow. DTX parsing preserves documentation margins at column zero, docstrip guards such as `%<*package>` / `%</package>`, and `macrocode` markers. INS parsing uses package-source syntax and normalizes indentation in existing multiline `\generate` bodies:
@@ -59,6 +61,8 @@ Preserve layout retains a single-line `\generate{\file{...}{...}}`. Installation
 DTX documentation paragraphs use tift's `wrap` and `sentences` options. For example, `wrap.mode = "rewrap"` joins old documentation lines and wraps to `wrap.columns`. Every output line receives a `% ` margin, whose two columns count toward the width budget. Double-percent comments, guards, `macrocode` markers, protected regions, and atomic math keep their boundaries.
 
 The docstrip code layer uses the native code printer with `indent.width`, `code` switches, content protection, and global file-whitespace settings. Its documentation layer uses `wrap` / `sentences`. The separate native math pass also applies to eligible formulas in `.dtx` and `.ins`; installation preambles and postambles retain their literal data. Native named indentation, structural breaks, argument rules, and `alignment.justification = "columns"` apply in ordinary TeX stages; these rules currently do not enter the docstrip code layer.
+
+Documentation and executable code have separate mathematical views with offsets into the original file. Short verbatim declared by `ltxdoc` keeps characters such as `$` literal inside its delimiters. `\DoNotIndex` arguments retain their role as macro-name data. Code comments remain attached to their statements, including `%^^A` comments that could acquire a different meaning at the documentation margin.
 
 ## Math and protection
 

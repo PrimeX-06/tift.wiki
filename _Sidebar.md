@@ -12,6 +12,7 @@
 - [Table column alignment](Table-Alignment)
 - [Code and docstrip formatting](Code-Formatting)
 - [Project context](Project-Context)
+- [Source analysis](Source-Analysis)
 - [Supported syntax](Supported-Syntax)
 - [Editor integration](Editor-Integration)
 - [VS Code / LaTeX Workshop](VS-Code)

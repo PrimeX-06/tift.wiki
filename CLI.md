@@ -39,17 +39,22 @@ Range expressions accept single lines, closed ranges, comma-separated selections
 |---|---|
 | `--config PATH` | Read this TOML file |
 | `--no-config` | Use built-in defaults plus CLI options |
-| `--show-config`, `--args` | Print effective settings for one target without formatting it |
+| `--dump-config` | Print an editable default TOML configuration |
+| `--show-config` | Print effective settings for one target without formatting it |
 | `--indent-width N` | Set spaces per level; 1–256 |
 | `--tabs` | Use tab indentation |
 | `--wrap` | Enable configured prose wrapping |
 | `--rewrap` | Join eligible old prose lines, then wrap them to the configured width |
-| `--no-wrap`, `--nowrap` | Preserve prose line breaks |
+| `--no-wrap` | Preserve prose line breaks |
 | `--wrap-width N` | Set a positive prose/display width; enable prose reflow separately |
 | `--modify-line-breaks` | Enable configured structural break rules |
 | `--replacement-only` | Run replacement stages without other formatting |
 
 `--config` conflicts with `--no-config`; `--wrap`, `--rewrap`, and `--no-wrap` are mutually exclusive. `--show-config` excludes formatting and trace modes. It accepts a virtual path and reports configuration sources, matched overrides, and exclusions. Root comments and source declarations are resolved during actual formatting.
+
+Generate a project file with `tift --dump-config > tift.toml`. The command prints stable defaults and leaves package-derived environment lists dynamic. Use `--show-config` when you need the effective settings for a particular source path.
+
+`--dump-config` runs on its own, without input paths or other options. It does not read configuration files or format sources. Its TOML output has the same effective values as built-in defaults; optional unset values and automatically maintained lists are omitted.
 
 ```sh
 tift --rewrap --wrap-width 88 main.tex

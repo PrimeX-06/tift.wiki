@@ -235,13 +235,13 @@ tift --diff main.tex
 
 `--show-config` prints merged TOML, configuration sources, matched override count, and exclusion status. It accepts a virtual path without requiring the source to exist. Root comments and source declarations are prepared during actual formatting.
 
-Print all built-in defaults from a tift checkout:
+Generate a complete starting configuration with the installed formatter:
 
 ```sh
-cargo run --example print_config
+tift --dump-config > tift.toml
 ```
 
-This prints configuration to stdout. Save or copy it to `tift.toml` if you want a complete starting file, then edit the desired fields. A short file is usually easier to maintain.
+The command writes TOML to stdout and does not read the current project configuration. Package-derived environment lists remain supplied by built-in rules; an explicit list in `tift.toml` replaces that list. Use `tift --show-config main.tex` to inspect the effective configuration for a file.
 
 ## Configuration in VS Code
 

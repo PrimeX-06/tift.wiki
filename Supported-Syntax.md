@@ -32,6 +32,9 @@ Definition and style files receive package source handling, including internal `
 | Typography and annotations | epigraph, lettrine, relsize, makecell, pifont, cancel, diagbox, marginnote, nicefrac/xfrac, ulem, afterpage and manyfoot setup |
 | Lists and documents | standard lists, supported theorem wrappers, Beamer/ltx-talk, exam-zh, ElegantBook/ElegantPaper/ElegantNote |
 | Bibliography and indexing | natbib `citet/citep/citeauthor/citeyear` and biblatex citation/declaration signatures; makeidx, imakeidx, splitidx, indextools, index, idxlayout, showidx |
+| References and terminology | varioref, zref-user, xr-hyper, glossaries, glossaries-extra, acro, acronym, prettyref, fancyref, bibunits |
+| Language, theorem and review tools | babel, polyglossia, translations, environ, thmtools, ntheorem, thmbox, todonotes, changes, fixme |
+| Scientific notation and proofs | siunitx, chemformula, chemfig, ebproof, bussproofs, interval, derivative, diffcoeff, unicode-math, witharrows |
 | Visual and scientific source | OCG layers, animation frames, chemistry reactions, Feynman diagrams, supported raw plotting readers |
 | CJK authoring | ctex, xeCJK, xeCJKfntef, xpinyin, zhnumber, zhlipsum, CJK, CJKfntef, CJKnumb, and luatexja-fontspec |
 
@@ -49,11 +52,41 @@ Static column specifications cover 54 table and array environments. Tabularray s
 
 CJK font declarations retain leading and trailing font options. Pinyin, Chinese numeral, and CJK font commands keep their settings together while their text arguments remain available for formatting. CJK, CJK*, and pinyinscope environments retain their headers, and xeCJKfntef/CJKfntef annotations preserve nested prose and formulas.
 
+## Package arguments and context
+
+Reference commands distinguish label and file operands from printed text, even
+when optional notes precede the label or options follow a text argument.
+Glossary and acronym declarations retain stored settings. Direct descriptions,
+link text, review notes and translation branches remain available for ordinary
+text and nested formula formatting. `acronym` bodies receive list indentation;
+`bibunit` keeps its bibliography style header attached.
+
+Scientific commands separate literal number, unit, chemical formula and font
+settings from mathematical arguments. Derivative switches, embellishments and
+evaluation delimiters use the shared argument grammar. Proof commands distinguish
+text boxes from mathematical statements. WithArrows options and arrow labels
+retain their separate roles, including repeated leading options.
+
+Loaded packages and the enclosing environment resolve shared command names.
+For example, `siunitx`'s `\qty` takes number and unit operands, and ebproof's
+short `\hypo` / `\infer` forms acquire their proof meaning inside `prooftree`.
+Conflicting or conditional package loading produces a located warning and
+preserves the affected call. Local redefinitions and explicit syntax settings
+take priority.
+
 ## Literal regions
 
 Verbatim environments, inline `\verb`, `\lstinline`, supported minted commands, and configured raw regions preserve their content. Raw code factories such as `\newminted`, `\lstnewenvironment`, and supported tcolorbox listing declarations can introduce additional literal environments.
 
+The `fancyvrb-ex` environments `Example`, `CenterExample`, `SideBySideExample`, `PCenterExample`, and `PSideBySideExample` preserve their recorded source. Their option and coordinate headers remain attached to the environment. This retains indentation used by `gobble` and the exact code displayed in a compiled document.
+
+Local environment definitions that activate `\obeyspaces`, `\obeylines`, or supported category-code changes protect their affected invocations. Definitions inside expl3 regions participate in the same source-order and scope rules. Redefinitions can restore ordinary formatting; definitions in inactive or literal content do not change later calls.
+
 Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Filecontents bodies preserve tabs, trailing spaces, and blank lines.
+
+LilyPond environments and the `\lily` / `\lilypond` recording commands retain their embedded music source. A fixed-signature local wrapper can inherit this protection when source analysis proves that every parameter occurrence stays inside an established recording argument. Parameters passed to delayed TeX hooks retain normal TeX syntax, including formattable mathematics.
+
+Literal `\lynewenvironment` declarations supply the custom music environment's header and recording semantics. Existing environment wrappers converted with `\lyenv` retain their argument data, and `\lysetverbenv` stores its opening and closing code as data. Local scopes, redefinitions, and uncertain conditional definitions determine which recording rule applies at each invocation.
 
 ## Formatting controls
 
@@ -73,6 +106,17 @@ Spaces after `%` and `tift:` are required. Both off/on marker lines are protecte
 For custom raw commands and environments, use `protect` and `syntax` configuration. Name arrays replace defaults, so retain built-ins needed by the project. Replacements with `scope = "all"` can deliberately change protected contents.
 
 ## Macros and conditionals
+
+Collected environments from `\NewEnviron` / `\RenewEnviron`, theorem factories
+such as `\declaretheorem` and `\newboxtheorem`, and supported Acro and derivative
+command factories publish their declared argument boundaries. A call uses the
+declarations visible at its own source position. Local scopes restore previous
+bindings, and local project imports become effective at their loader.
+
+Reference and translation conditionals keep their printable alternatives
+visible. Definitions and package loads inside an unevaluated alternative remain
+uncertain, including global assignments. An ordinary source redefinition can
+replace a built-in conditional meaning.
 
 Literal xparse declarations retain their complete signatures: mandatory and optional arguments, defaults, stars and token switches, embellishments, custom delimiters, verbatim arguments, environment bodies, and processors. The same argument boundaries apply to local declarations, imported project declarations, and explicit `syntax.commands` or `syntax.environment-arguments` signatures. Default values and processor code retain their source tokens.
 
