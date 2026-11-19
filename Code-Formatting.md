@@ -12,8 +12,6 @@ Both switches default to `true`; set either to `false` to disable its dedicated 
 
 ## algorithm2e
 
-The `algorithmic` environment from algorithms/algorithmicx, including algpseudocode, preserves its body as literal pseudocode. Its optional line-number header remains attached. The surrounding algorithm float retains ordinary environment indentation.
-
 `code.algorithm2e` selects `algorithm`, `algorithm*`, `algorithm2e`, `algorithm2e*`, `algocf`, and `algocf*`. Known braced control-flow bodies receive structural layout:
 
 ```tex
@@ -28,6 +26,10 @@ The `algorithmic` environment from algorithms/algorithmicx, including algpseudoc
 Known calls include `For`, `ForEach`, `ForAll`, `While`, `If`, `ElseIf`, `Else`, `eIf`, and `Repeat`; input/output lines include `KwIn`, `KwOut`, `KwData`, and `KwResult`. Text-mode `\;` separates statements in a confirmed algorithm body. Trailing comments remain attached to their statement. A complete known control-flow call confirms the statement context, allowing ordinary spacing commands in generic algorithm floats to keep their behavior.
 
 The algorithm stage preserves math-mode `\;` and formula source while laying out surrounding statements. The separate `[math]` stage controls formula spacing and line breaks. Current-source redefinitions of core algorithm commands disable dedicated layout for the environment. Dynamically generated command names and custom parameter grammars retain generic TeX handling.
+
+## algorithmic and algpseudocode
+
+The `algorithmic` environment from algorithms/algorithmicx, including algpseudocode, preserves its body as literal pseudocode. Its optional line-number header remains attached. The surrounding algorithm float retains ordinary environment indentation.
 
 ## expl3
 
@@ -66,9 +68,11 @@ The docstrip code layer uses the native code printer with `indent.width`, `code`
 
 Documentation and executable code have separate mathematical views with offsets into the original file. Short verbatim declared by `ltxdoc` keeps characters such as `$` literal inside its delimiters. `\DoNotIndex` arguments retain their role as macro-name data. Code comments remain attached to their statements, including `%^^A` comments that could acquire a different meaning at the documentation margin.
 
-## Math and protection
+## Literal code protection
 
 Literal protection covers supported listings, minted, FancyVerb, PythonTeX, newverbs, codehigh, scontents, and tcolorbox readers. Recognized factories can declare custom raw environments and inline commands. Package context selects ambiguous names such as `codebox` and `python`; source redefinitions and explicit syntax rules determine which reader applies. Formatting retains the code body's spaces, special characters, and line breaks.
+
+## Math and protection
 
 Complete math regions and protected content are opaque to the dedicated printer. This includes standard math delimiters and environments, `\ensuremath`, fractions, roots, and other known math-argument commands. Their original source is restored after code layout. The separate native math stage is enabled by default for ordinary TeX and eligible docstrip formulas; it controls recognized formula spacing and line breaks. Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer math alignment continue to apply.
 

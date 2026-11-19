@@ -19,8 +19,6 @@ justification = "left"
 
 ## Left, center, and right columns
 
-The column specification's source layout is controlled separately by `alignment.column-spec`. Its default is `"preserve"`; `"auto"` expands preambles exceeding `wrap.columns`, and `"expand"` puts each logical column on its own line. See [column specification layout](Structured-Source#table-column-specifications) for an example.
-
 Each source column follows its own specification. The `Item` column uses `l`, the `Label` column uses `c`, and the `Count` column uses `r`. Cell widths determine the spaces before and after each cell.
 
 **Input**
@@ -42,6 +40,39 @@ A&Wide label&7\\
     A         & Wide label &     7 \\
 \end{tabular}
 ```
+
+## Column specification layout
+
+Use `alignment.column-spec` to control the source layout of a table's column specification. The default `"preserve"` keeps its authored layout. `"auto"` expands a recognized preamble when it exceeds `wrap.columns`; `"expand"` puts each logical column on its own line.
+
+**tift.toml**
+
+```toml
+[alignment]
+column-spec = "expand"
+```
+
+**Input**
+
+```tex
+\begin{tabular}{@{}lcr@{}}
+a&b&c\\
+\end{tabular}
+```
+
+**Output**
+
+```tex
+\begin{tabular}{%
+    @{}l%
+    c%
+    r@{}%
+}
+    a & b & c \\
+\end{tabular}
+```
+
+Modifiers remain attached to their logical columns. Dynamic or unsupported specifications retain their layout. A named `alignment.rules.<environment>.column-spec` setting overrides the global mode. Source cell justification continues to follow `alignment.justification`.
 
 ## Recognized specifications
 

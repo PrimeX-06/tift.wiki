@@ -21,9 +21,13 @@ Each rule accepts `additional`, `width`, and `indent`. `additional = false` supp
 
 Categories are `environment`, `verbatim`, `command`, `mandatory-argument`, `optional-argument`, `group`, `named-group`, `key-value`, `condition`, `loop`, `tikz-path`, `item`, `heading`, and `special`. Math delimiters use special blocks named `displayMath`, `inlineMath`, `$`, or `$$`. BibTeX entry indentation uses the `bibtex` category and the entry type as its name.
 
+## TikZ paths and loops
+
 TikZ paths use `tikz-path` for continuation indentation and structural break settings. Path command names such as `draw` and `node` accept individual overrides. The default separates complete statements at their outer semicolons; options, coordinates and node text keep their internal syntax. `[indent.categories.tikz-path] additional = false` disables the extra continuation level. An explicit `[breaks.categories.tikz-path]` rule replaces automatic path boundaries; setting `begin` and `after` to `"preserve"` retains their original line boundaries.
 
 Recognized `\foreach` loops use category `loop` and name `foreach`. Each loop adds one level, including consecutive nested loop headers. Its paired brace body shares the loop's indentation unit. `indent.rules.foreach` takes precedence over `indent.categories.loop`; `additional = false` suppresses the loop's extra level.
+
+TikZ `\foreach` data lists use `arguments.foreach-lists`. The default `"preserve"` retains their authored layout; `"auto"` expands lists exceeding `arguments.columns` or the inherited `wrap.columns`; `"expand"` puts literal records on separate lines. Slash-separated records, tuples, grouped values, and compact ranges retain their boundaries. See [TikZ loop examples](Formatting-Examples#foreach-data-lists).
 
 ## Alignment
 
@@ -56,7 +60,7 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `dont-measure-literals` | `[]` | Exact cell strings omitted from measurement |
 | `dont-measure-largest` | `false` | Exclude the largest measured cells |
 
-All fields above belong under `[alignment]`. A named rule accepts the corresponding partial options. Field names are exact; unknown spellings produce a configuration error.
+All fields above belong under `[alignment]`. A named rule accepts the corresponding partial options. Field names are exact; unknown spellings produce a configuration error. See [table column specification layout](Table-Alignment#column-specification-layout) for a complete example of `column-spec`.
 
 `alignment.enabled = false` disables the alignment pass. An explicit `environments` array replaces the default selection; named rules can enable or disable individual supported blocks. The name `matrix` controls both matrix environments and TikZ matrix command bodies. Quote starred names in TOML:
 
@@ -135,11 +139,12 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | `arguments.split-commas` | `true` | Expand at commas owned by the selected argument |
 | `arguments.split-equals` | `false` | Allow a break after the first top-level equals in an item |
 | `arguments.align-equals` | `false` | Align assignment operators in multiline literal key/value lists; overridable per command |
-| `arguments.foreach-lists` | `"preserve"` | `"auto"` lays out wide literal foreach data; `"expand"` puts records on separate lines; slash records and compact ranges stay intact |
 | `arguments.rules.<name>.argument` | `0` | Zero-based brace argument index, below 256 |
 | `arguments.rules.<name>.optional-argument` | unset | Select a zero-based optional bracket argument instead, below 256; requires a known signature or explicit optional syntax |
 
 Named rules also accept `mode`, `columns`, `split-commas`, `split-equals`, and `align-equals` as overrides. A named rule selects its command even when absent from `commands`. Width precedence is the named rule, `arguments.columns`, then `wrap.columns` when `wrap.mode` is `"wrap"` or `"rewrap"`. `wrap.columns` or `--wrap-width` alone does not activate ordinary argument expansion. `auto` without a width retains existing line boundaries; `align-equals` can align existing multiline assignments. `preserve` always retains layout. `expand` explicitly selects multiline layout without needing a width.
+
+See [aligning key/value assignments](Formatting-Examples#aligning-keyvalue-assignments) for input and output using `align-equals`.
 
 With `wrap` or `rewrap`, `includegraphics` and its starred form use their first optional argument as an automatic key/value layout target. The source-line budget inherits `wrap.columns` and includes the command prefix and text after the selected group; calls whose existing lines fit retain their layout. Filenames retain their content. Explicit rules replace the automatic selection: include `optional-argument = 0` when overriding option width or forcing option expansion. A `preserve` rule disables automatic expansion. Nested selected command arguments are laid out from the inside out, retaining each command's own mode, width and protected ranges. Explicit `expand` requires an available comma or enabled equals break; indivisible single items retain their layout.
 
@@ -472,6 +477,8 @@ Other operations are `sentence-case-titles`, `merge-duplicate-entries`, `normali
 | `math.columns` | unset | Formula width; omission inherits `wrap.columns` |
 | `math.break-priority` | `[]` | Highest-first operator classes: `relation`, `additive`, `multiplicative`, `binary`; omission keeps greedy wrapping |
 
+`math.columns` accepts values from 1 through 1,000,000. `math.break-priority` rejects repeated classes.
+
 The native math stage applies to eligible formulas in ordinary TeX, style, class, `.dtx`, and `.ins` files. Code layout preserves math as complete units while laying out surrounding statements; the separate math pass then controls their internal formatting. DTX documentation formulas are processed before prose wrapping. INS preambles and postambles remain literal generated-file data. Protected regions retain their contents.
 
 Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer equation alignment continue to follow their own settings. Long single-formula displays use `math.columns`, falling back to `wrap.columns`; display indentation follows the corresponding named indentation rules. Known binary and relation gaps are normalized and script attachment gaps are tightened. Slash and paired-parenthesis interior gaps are preserved when both sides contain a space; one-sided gaps are removed. Repeated same-line math spaces collapse to one. Script control-word operator gaps retain their authored spacing. See [formula formatting](Math-Formatting) for examples.
@@ -480,7 +487,7 @@ Set `[math] enabled = false` to retain formula-internal spacing and line breaks.
 
 `[trees] mode = "expand"` indents child bracket subtrees in `forest` environments and qtree's `\Tree`. The default mode is `"preserve"`; `"auto"` expands trees that exceed `trees.columns`, or `wrap.columns` when omitted. `forest = false` or `qtree = false` disables one dialect. Labels, options and braced contents remain literal; ambiguous optional syntax and deferred `\node`/`\edge` declarations retain their source layout. Leaves remain compact.
 
-`math.columns` and `trees.columns` accept values from 1 through 1,000,000. `math.break-priority` rejects repeated classes. See [structured source layout](Structured-Source) for complete key/value, column, list, and tree examples.
+`trees.columns` accepts values from 1 through 1,000,000. See the [forest and qtree examples](Formatting-Examples#forest-and-qtree-trees) for input and output.
 
 ## File selection and inheritance
 

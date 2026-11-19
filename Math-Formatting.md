@@ -1,20 +1,22 @@
 # Formula formatting
 
-Formula spacing and display wrapping are configured independently:
+Formula formatting is enabled by default. Disable the complete math stage with:
 
 ```toml
 [math]
-spacing = true
-wrap = "break" # preserve, single-line, or break
-columns = 88 # Omit to inherit wrap.columns.
-break-priority = ["relation", "additive", "multiplicative", "binary"]
+enabled = false
 ```
 
-Set `spacing = false` to retain horizontal formula whitespace. `preserve` keeps authored line boundaries, `single-line` joins eligible display bodies, and `break` selects safe top-level operator positions using the width budget. Inline formulas, grid structures, comments, explicit rows and protected contents keep their structural boundaries. `enabled = false` disables the complete mathematical stage. Ordinary indentation and outer equation alignment follow their own configuration.
-
-Break classes are ordered from highest to lowest preference, with the latest fitting position chosen within each class. Unlisted classes follow the listed classes. The default empty array retains the existing greedy layout. Unary operators and operators inside grouped or paired-delimiter expressions stay indivisible. Explicit `multiplicative` preference also permits a break before `\cdot`.
+Ordinary indentation and outer equation alignment follow their own configuration.
 
 ## Spacing rules
+
+`math.spacing` defaults to `true`. Set it to `false` to retain horizontal formula whitespace while keeping display line-break settings active:
+
+```toml
+[math]
+spacing = false
+```
 
 Known infix binary operators and relations receive source spaces: `a+b` becomes `a + b`, and `a\leqslant b` becomes `a \leqslant b`. Unary signs stay with their operand. Slash gaps are preserved when both sides have a space: `a / b` stays unchanged. One-sided gaps in `a/ b` and `a /b` are removed. Compound relations such as `<=` and `:=` remain intact.
 
@@ -60,6 +62,23 @@ $a \xleftrightarrow[x + y]{n = m} b$
 Paired-delimiter declarations (`DeclarePairedDelimiter`, `DeclarePairedDelimiterX`, and `DeclarePairedDelimiterXPP`) retain their declaration arguments. Generated custom command names use custom syntax settings. Source redefinitions and explicit syntax rules take precedence. Breqn bodies retain their authored line boundaries.
 
 ## Display line breaks
+
+Use `math.wrap` to choose how eligible display bodies handle line breaks:
+
+| Value | Behavior |
+|---|---|
+| `"preserve"` | Keep authored line boundaries |
+| `"single-line"` | Join eligible display bodies onto one line |
+| `"break"` | Wrap at safe top-level operators; the default |
+
+```toml
+[math]
+wrap = "break"
+columns = 88 # Omit to inherit wrap.columns.
+break-priority = ["relation", "additive"]
+```
+
+`break-priority` orders operator classes from highest to lowest preference, with the latest fitting position chosen within each class. Supported classes are `relation`, `additive`, `multiplicative`, and `binary`. Unlisted classes follow the listed classes. The default empty array uses greedy wrapping. Repeated classes are rejected.
 
 With `math.wrap = "break"`, long single-formula displays use `math.columns`, falling back to `wrap.columns`, independently of prose wrapping. Eligible top-level binary operators and relations provide breaks before the operator. Inline formulas, unary operators, parenthesized subexpressions, scripts, fractions, and other structural atoms stay together. `\cdot` stays with its multiplicative term under the default policy; an explicit `multiplicative` preference enables a break before it. `\mid` protects its following condition relations.
 

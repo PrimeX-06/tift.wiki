@@ -10,7 +10,8 @@ The [README](https://github.com/PrimeX-06/tift) introduces the common formats. T
 | [Tables, floats, and Unicode alignment](#tables-floats-and-unicode-alignment) | Column alignment, Unicode width, row breaks, table rules, captions |
 | [Left, center, and right columns](#left-center-and-right-columns) | Per-column `l/c/r` source justification |
 | [Aligned equations and matrices](#aligned-equations-and-matrices) | Equation columns and nested matrix alignment |
-| [TikZ paths and nested loops](#tikz-paths-and-nested-loops) | Path boundaries, continuation indentation, nested foreach scopes |
+| [TikZ paths and nested loops](#tikz-paths-and-nested-loops) | Path boundaries, continuation indentation, nested foreach scopes and data lists |
+| [Forest and qtree trees](#forest-and-qtree-trees) | Bracket subtrees, labels, and tree width settings |
 | [Text wrapping, comments, and sentences](#text-wrapping-comments-and-sentences) | Prose and comment wrapping, sentence lines, text arguments, atomic math |
 | [Nested key/value and image options](#nested-keyvalue-and-image-options) | Recursive argument layout, comma boundaries, image options and filenames |
 | [Source protection, macros, and conditionals](#source-protection-macros-and-conditionals) | Safe macro indentation, verbatim data, off/on/skip controls, inactive branches |
@@ -182,6 +183,75 @@ Complete outer semicolons separate paths and nodes, and multiline paths receive 
 \end{tikzpicture}
 ```
 
+### Foreach data lists
+
+Set `arguments.foreach-lists` to `"expand"` to put each literal record on its own line. The default `"preserve"` keeps the list's authored layout. `"auto"` expands lists exceeding `arguments.columns`, falling back to `wrap.columns`.
+
+**tift.toml**
+
+```toml
+[arguments]
+foreach-lists = "expand"
+```
+
+**Input**
+
+```tex
+\begin{tikzpicture}
+\foreach \point in {(0,1),(2,3),(4,5)} {\draw \point circle (1pt);}
+\end{tikzpicture}
+```
+
+**Output**
+
+```tex
+\begin{tikzpicture}
+    \foreach \point in {%
+        (0,1),%
+        (2,3),%
+        (4,5)%
+    } {%
+        \draw \point circle (1pt);%
+    }
+\end{tikzpicture}
+```
+
+Coordinates, slash-separated records, and braced values remain together. Compact ranges such as `{1,...,100}` and macro-supplied lists retain their layout. Inserted percent comments preserve TeX spacing at new line boundaries.
+
+## Forest and qtree trees
+
+Set `trees.mode` to `"expand"` to indent literal child subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps the authored tree layout.
+
+**tift.toml**
+
+```toml
+[trees]
+mode = "expand"
+```
+
+**Input**
+
+```tex
+\begin{forest}
+[root [left [leaf]] [right]]
+\end{forest}
+```
+
+**Output**
+
+```tex
+\begin{forest}
+    [root
+        [left
+            [leaf]%
+        ]
+        [right]%
+    ]
+\end{forest}
+```
+
+`mode = "auto"` expands trees exceeding `trees.columns`, or `wrap.columns` when the tree width is omitted. `forest = false` or `qtree = false` disables the corresponding dialect. Labels, options, braced contents, and leaves retain their contents. Ambiguous syntax and deferred `\node` or `\edge` declarations retain their source layout.
+
 ## Text wrapping, comments, and sentences
 
 One width budget covers prose, comments, and known ordinary-text arguments. `wrap.mode = "wrap"` retains existing source boundaries, while `"rewrap"` joins old lines and wraps the paragraph. Sentence splitting starts new sentences on source lines, and inline math stays atomic. Use `"unwrap"` to join eligible prose without applying a width limit.
@@ -268,6 +338,37 @@ mode = "expand"
     angle=0%
 ]{figures/measurement-plot.pdf}
 ```
+
+### Aligning key/value assignments
+
+Enable `arguments.align-equals` to align assignment operators in selected multiline option lists. The default is `false`.
+
+**tift.toml**
+
+```toml
+[arguments]
+align-equals = true
+```
+
+**Input**
+
+```tex
+\tikzset{
+a=1,
+long key={x=y,z}
+}
+```
+
+**Output**
+
+```tex
+\tikzset{
+    a        = 1,
+    long key = {x=y,z}
+}
+```
+
+Nested braced values retain their contents. Single-line lists stay compact unless active argument expansion rules require a break. Named `arguments.rules.<command>.align-equals` settings override the global switch. See [argument settings](Configuration#command-argument-layout) for command selection and width rules.
 
 ## Source protection, macros, and conditionals
 

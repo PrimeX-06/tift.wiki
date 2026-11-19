@@ -22,6 +22,8 @@ width = 2
 
 Literal `\foreach` loops receive one level per nested loop. Consecutive headers, braced bodies, and unbraced bodies with complete top-level semicolons have explicit scope. `syntax.foreach = false` disables this recognition.
 
+For TikZ data lists, `arguments.foreach-lists = "expand"` puts literal records on separate lines; `"auto"` expands wide lists. The default is `"preserve"`. See [TikZ loop examples](Formatting-Examples#foreach-data-lists).
+
 ## Tables and math
 
 Alignment is enabled for common tables, matrices, and aligned math. Complete headers remain together; only top-level cells and rows are measured. Comments, escaped separators, nested groups, protected source, and child environments retain their ownership.
@@ -108,6 +110,8 @@ columns = 60
 ```
 
 Explicit `mode = "expand"` requests multiline layout; `"preserve"` keeps the selected argument. Brace `argument` and bracket `optional-argument` indices start at zero. Nested selected commands are formatted from the inside out. Groups, escaped separators, math, literal data, and filename content retain their boundaries.
+
+`arguments.align-equals = true` aligns assignment operators in selected multiline lists. It defaults to `false` and can be overridden per command. See the [key/value example](Formatting-Examples#aligning-keyvalue-assignments).
 
 ## BibTeX
 
