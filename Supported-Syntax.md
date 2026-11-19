@@ -25,7 +25,7 @@ Definition and style files receive package source handling, including internal `
 |---|---|
 | Tables and math | `tabular`, `tabular*`, long tables, amsmath, mathtools, tabularray, NiceArray/NiceMatrix, `tikzcd`, and TikZ matrix bodies |
 | Drawing | PGF/TikZ paths, literal foreach, pgfplots, pgfgantt, common diagram utilities, PSTricks/PGF environments |
-| Code and literal data | verbatim, FancyVerb/fvextra, listings, minted, moreverb, tcolorbox code factories, PythonTeX, scontents, filecontents, luacode/luadraw |
+| Code and literal data | verbatim, FancyVerb/fvextra, listings, minted, moreverb, tcolorbox code factories, PythonTeX, newverbs, codehigh, scontents, filecontents, luacode/luadraw, and algorithmic/algpseudocode |
 | Code layout | Algorithm2e statements, expl3 definitions, l3keys and kvoptions definition bodies; `.dtx` and `.ins` docstrip source layout |
 | Commands and branches | Complete xparse signatures and processors, etoolbox patches and hooks, iftex/ifpdf/ifxetex/ifluatex switches and xifthen tests |
 | Layout and floats | minipage, adjustbox, framed/mdframed, wrapfig, multicol, paracol, subcaption/subfig, caption headers, textpos positioned text, fancybox wrappers |
@@ -34,7 +34,7 @@ Definition and style files receive package source handling, including internal `
 | Bibliography and indexing | natbib `citet/citep/citeauthor/citeyear` and biblatex citation/declaration signatures; makeidx, imakeidx, splitidx, indextools, index, idxlayout, showidx |
 | References and terminology | varioref, zref-user, xr-hyper, glossaries, glossaries-extra, acro, acronym, prettyref, fancyref, bibunits |
 | Language, theorem and review tools | babel, polyglossia, translations, environ, thmtools, ntheorem, thmbox, todonotes, changes, fixme |
-| Scientific notation and proofs | siunitx, chemformula, chemfig, ebproof, bussproofs, interval, derivative, diffcoeff, unicode-math, witharrows |
+| Scientific notation and proofs | siunitx, chemformula, chemfig, ebproof, bussproofs, mathpartir, interval, derivative, diffcoeff, unicode-math, witharrows, equation helpers, and physics2 matrices |
 | Visual and scientific source | OCG layers, animation frames, chemistry reactions, Feynman diagrams, supported raw plotting readers |
 | CJK authoring | ctex, xeCJK, xeCJKfntef, xpinyin, zhnumber, zhlipsum, CJK, CJKfntef, CJKnumb, and luatexja-fontspec |
 
@@ -53,6 +53,8 @@ Static column specifications cover 54 table and array environments. Tabularray s
 CJK font declarations retain leading and trailing font options. Pinyin, Chinese numeral, and CJK font commands keep their settings together while their text arguments remain available for formatting. CJK, CJK*, and pinyinscope environments retain their headers, and xeCJKfntef/CJKfntef annotations preserve nested prose and formulas.
 
 ## Package arguments and context
+
+Exercise and date commands from xsim and datetime2 retain setup data and date fields. Import and subfiles paths retain their contents. Scientific commands distinguish equation style settings, rule labels, and matrix templates from mathematical operands.
 
 Reference commands distinguish label and file operands from printed text, even
 when optional notes precede the label or options follow a text argument.

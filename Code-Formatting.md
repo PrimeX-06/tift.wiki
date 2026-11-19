@@ -12,6 +12,8 @@ Both switches default to `true`; set either to `false` to disable its dedicated 
 
 ## algorithm2e
 
+The `algorithmic` environment from algorithms/algorithmicx, including algpseudocode, preserves its body as literal pseudocode. Its optional line-number header remains attached. The surrounding algorithm float retains ordinary environment indentation.
+
 `code.algorithm2e` selects `algorithm`, `algorithm*`, `algorithm2e`, `algorithm2e*`, `algocf`, and `algocf*`. Known braced control-flow bodies receive structural layout:
 
 ```tex
@@ -65,6 +67,8 @@ The docstrip code layer uses the native code printer with `indent.width`, `code`
 Documentation and executable code have separate mathematical views with offsets into the original file. Short verbatim declared by `ltxdoc` keeps characters such as `$` literal inside its delimiters. `\DoNotIndex` arguments retain their role as macro-name data. Code comments remain attached to their statements, including `%^^A` comments that could acquire a different meaning at the documentation margin.
 
 ## Math and protection
+
+Literal protection covers supported listings, minted, FancyVerb, PythonTeX, newverbs, codehigh, scontents, and tcolorbox readers. Recognized factories can declare custom raw environments and inline commands. Package context selects ambiguous names such as `codebox` and `python`; source redefinitions and explicit syntax rules determine which reader applies. Formatting retains the code body's spaces, special characters, and line breaks.
 
 Complete math regions and protected content are opaque to the dedicated printer. This includes standard math delimiters and environments, `\ensuremath`, fractions, roots, and other known math-argument commands. Their original source is restored after code layout. The separate native math stage is enabled by default for ordinary TeX and eligible docstrip formulas; it controls recognized formula spacing and line breaks. Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer math alignment continue to apply.
 

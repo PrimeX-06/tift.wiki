@@ -19,6 +19,8 @@ justification = "left"
 
 ## Left, center, and right columns
 
+The column specification's source layout is controlled separately by `alignment.column-spec`. Its default is `"preserve"`; `"auto"` expands preambles exceeding `wrap.columns`, and `"expand"` puts each logical column on its own line. See [column specification layout](Structured-Source#table-column-specifications) for an example.
+
 Each source column follows its own specification. The `Item` column uses `l`, the `Label` column uses `c`, and the `Count` column uses `r`. Cell widths determine the spaces before and after each cell.
 
 **Input**

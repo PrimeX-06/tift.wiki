@@ -1,13 +1,18 @@
 # Formula formatting
 
-Formula formatting is enabled by default. Disable the complete math stage with one setting:
+Formula spacing and display wrapping are configured independently:
 
 ```toml
 [math]
-enabled = false
+spacing = true
+wrap = "break" # preserve, single-line, or break
+columns = 88 # Omit to inherit wrap.columns.
+break-priority = ["relation", "additive", "multiplicative", "binary"]
 ```
 
-Ordinary indentation and outer equation alignment follow their own configuration.
+Set `spacing = false` to retain horizontal formula whitespace. `preserve` keeps authored line boundaries, `single-line` joins eligible display bodies, and `break` selects safe top-level operator positions using the width budget. Inline formulas, grid structures, comments, explicit rows and protected contents keep their structural boundaries. `enabled = false` disables the complete mathematical stage. Ordinary indentation and outer equation alignment follow their own configuration.
+
+Break classes are ordered from highest to lowest preference, with the latest fitting position chosen within each class. Unlisted classes follow the listed classes. The default empty array retains the existing greedy layout. Unary operators and operators inside grouped or paired-delimiter expressions stay indivisible. Explicit `multiplicative` preference also permits a break before `\cdot`.
 
 ## Spacing rules
 
@@ -56,7 +61,7 @@ Paired-delimiter declarations (`DeclarePairedDelimiter`, `DeclarePairedDelimiter
 
 ## Display line breaks
 
-Long single-formula displays use `wrap.columns`, independently of prose wrapping. Eligible top-level binary operators and relations provide breaks before the operator. Inline formulas, unary operators, parenthesized subexpressions, scripts, fractions, and other structural atoms stay together. `\cdot` keeps its multiplicative term together; `\mid` protects its following condition relations.
+With `math.wrap = "break"`, long single-formula displays use `math.columns`, falling back to `wrap.columns`, independently of prose wrapping. Eligible top-level binary operators and relations provide breaks before the operator. Inline formulas, unary operators, parenthesized subexpressions, scripts, fractions, and other structural atoms stay together. `\cdot` stays with its multiplicative term under the default policy; an explicit `multiplicative` preference enables a break before it. `\mid` protects its following condition relations.
 
 Display body indentation follows `indent.rules.displayMath`, `indent.rules.'$$'`, or the corresponding environment rule such as `indent.rules.equation`. Comments, explicit row breaks, protected source, and incomplete sized-delimiter pairs retain their necessary boundaries. Atomic expressions can exceed the configured width.
 

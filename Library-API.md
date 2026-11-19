@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-tift = "0.1.3"
+tift = "0.1.4"
 ```
 
 ```rust

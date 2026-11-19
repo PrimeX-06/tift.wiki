@@ -6,6 +6,8 @@ Supported CJK syntax includes ctex, xeCJK, xeCJKfntef, xpinyin, zhnumber, zhlips
 
 Install [tift](Getting-Started), then preview a document with `tift --diff main.tex`. Defaults use four-space indentation, recognized table column specifications, formula whitespace formatting, bibliography layout, and algorithm2e/expl3 layout. Prose line breaks are preserved; bibliography sorting and data cleanup are disabled. Local command definitions and project imports supply environment aliases and signatures.
 
+Version 0.1.4 adds independent formula spacing and line-break settings, optional layout for key/value assignments, column specifications, literal `\foreach` lists, and bracket trees, plus broader code protection and package support. See the [changelog](https://github.com/PrimeX-06/tift/blob/main/CHANGELOG.md) and [structured source guide](Structured-Source) for details.
+
 ## Guides
 
 | Page | Contents |
@@ -19,6 +21,7 @@ Install [tift](Getting-Started), then preview a document with `tift --diff main.
 | [BibTeX and BibLaTeX](BibTeX) | Normalization, field ordering, and configurable entry sorting |
 | [Formula formatting](Math-Formatting) | Operator spacing, scripts, and displayed formula breaks |
 | [Table column alignment](Table-Alignment) | Column specifications, tabularray rules, and spans |
+| [Structured source layout](Structured-Source) | Key/value assignments, table preambles, foreach lists, and bracket trees |
 | [Code and docstrip formatting](Code-Formatting) | algorithm2e, expl3, documented TeX sources, and installation scripts |
 | [Project context](Project-Context) | Roots, local imports, declaration inference, and custom syntax |
 | [Source analysis](Source-Analysis) | Lossless snapshots, aliases, shared rules and conservative diagnostics |

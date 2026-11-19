@@ -10,6 +10,7 @@
 - [BibTeX and BibLaTeX](BibTeX)
 - [Formula formatting](Math-Formatting)
 - [Table column alignment](Table-Alignment)
+- [Structured source layout](Structured-Source)
 - [Code and docstrip formatting](Code-Formatting)
 - [Project context](Project-Context)
 - [Source analysis](Source-Analysis)

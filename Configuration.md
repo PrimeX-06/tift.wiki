@@ -4,7 +4,7 @@ Start with the [configuration setup guide](Configuration-Guide) for the `tift.to
 
 Configuration files are UTF-8 TOML. Field names use kebab case. Unspecified values inherit built-in defaults. Generate an editable default file with `tift --dump-config > tift.toml`; [annotated configuration](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml) contains a shorter practical example.
 
-Settings are grouped by responsibility: layout (`indent`, `whitespace`, `breaks`, `wrap`, `sentences`, `arguments`, `alignment`, `math`, `code`); source recognition (`syntax`, `protect`); bibliography (`bibtex`); project selection (`files`, `overrides`, `extend`); runtime (`cache`); text edits (`replacements`, `replacement-only`). Package-derived environment lists are omitted from generated TOML and stay dynamic. An explicit list replaces the built-in and package-provided entries.
+Settings are grouped by responsibility: layout (`indent`, `whitespace`, `breaks`, `wrap`, `sentences`, `arguments`, `alignment`, `math`, `trees`, `code`); source recognition (`syntax`, `protect`); bibliography (`bibtex`); project selection (`files`, `overrides`, `extend`); runtime (`cache`); text edits (`replacements`, `replacement-only`). Package-derived environment lists are omitted from generated TOML and stay dynamic. An explicit list replaces the built-in and package-provided entries.
 
 ## Indentation
 
@@ -46,6 +46,7 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `align-content-after-row-break` | `false` | Align content after row terminators |
 | `spaces-after-row-break` | `1` | Spacing before trailing content |
 | `format-children` | `true` | Format nested eligible alignment blocks |
+| `column-spec` | `"preserve"` | `"auto"` expands wide column preambles; `"expand"` puts each logical column on its own source line |
 | `multicolumn` | `false` | Interpret `\multicolumn` logical column spans; `justification = "columns"` enables spans automatically |
 | `short-rows` | `"align"` | `"align"` or `"preserve"` |
 | `justification` | `"columns"` | Literal column-spec alignment by default; uniform cell `"left"`, `"right"`, or `"center"` alignment |
@@ -133,10 +134,12 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | `arguments.commands` | `pgfkeys`, `tikzset`, `pgfplotsset`, common package key-setting commands, and expl3 key lists | Selected command names without a backslash |
 | `arguments.split-commas` | `true` | Expand at commas owned by the selected argument |
 | `arguments.split-equals` | `false` | Allow a break after the first top-level equals in an item |
+| `arguments.align-equals` | `false` | Align assignment operators in multiline literal key/value lists; overridable per command |
+| `arguments.foreach-lists` | `"preserve"` | `"auto"` lays out wide literal foreach data; `"expand"` puts records on separate lines; slash records and compact ranges stay intact |
 | `arguments.rules.<name>.argument` | `0` | Zero-based brace argument index, below 256 |
 | `arguments.rules.<name>.optional-argument` | unset | Select a zero-based optional bracket argument instead, below 256; requires a known signature or explicit optional syntax |
 
-Named rules also accept `mode`, `columns`, `split-commas`, and `split-equals` as overrides. A named rule selects its command even when absent from `commands`. Width precedence is the named rule, `arguments.columns`, then `wrap.columns` when `wrap.mode` is `"wrap"` or `"rewrap"` or `"rewrap"`. `wrap.columns` or `--wrap-width` alone does not activate argument layout. `auto` without a width leaves existing layout intact; fitting groups also retain their existing source lines. `preserve` always retains them. `expand` explicitly selects multiline layout without needing a width.
+Named rules also accept `mode`, `columns`, `split-commas`, `split-equals`, and `align-equals` as overrides. A named rule selects its command even when absent from `commands`. Width precedence is the named rule, `arguments.columns`, then `wrap.columns` when `wrap.mode` is `"wrap"` or `"rewrap"`. `wrap.columns` or `--wrap-width` alone does not activate ordinary argument expansion. `auto` without a width retains existing line boundaries; `align-equals` can align existing multiline assignments. `preserve` always retains layout. `expand` explicitly selects multiline layout without needing a width.
 
 With `wrap` or `rewrap`, `includegraphics` and its starred form use their first optional argument as an automatic key/value layout target. The source-line budget inherits `wrap.columns` and includes the command prefix and text after the selected group; calls whose existing lines fit retain their layout. Filenames retain their content. Explicit rules replace the automatic selection: include `optional-argument = 0` when overriding option width or forcing option expansion. A `preserve` rule disables automatic expansion. Nested selected command arguments are laid out from the inside out, retaining each command's own mode, width and protected ranges. Explicit `expand` requires an available comma or enabled equals break; indivisible single items retain their layout.
 
@@ -463,11 +466,21 @@ Other operations are `sentence-case-titles`, `merge-duplicate-entries`, `normali
 
 | Field | Default | Behavior |
 |---|---|---|
-| `math.enabled` | `true` | Normalize recognized formula spacing and line breaks |
+| `math.enabled` | `true` | Enable mathematical layout |
+| `math.spacing` | `true` | Normalize horizontal whitespace independently of wrapping |
+| `math.wrap` | `"break"` | `"preserve"`, `"single-line"`, or width-based `"break"` |
+| `math.columns` | unset | Formula width; omission inherits `wrap.columns` |
+| `math.break-priority` | `[]` | Highest-first operator classes: `relation`, `additive`, `multiplicative`, `binary`; omission keeps greedy wrapping |
 
 The native math stage applies to eligible formulas in ordinary TeX, style, class, `.dtx`, and `.ins` files. Code layout preserves math as complete units while laying out surrounding statements; the separate math pass then controls their internal formatting. DTX documentation formulas are processed before prose wrapping. INS preambles and postambles remain literal generated-file data. Protected regions retain their contents.
 
-Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer equation alignment continue to follow their own settings. Long single-formula displays use `wrap.columns`; display indentation follows the corresponding named indentation rules. Known binary and relation gaps are normalized and script attachment gaps are tightened. Slash and paired-parenthesis interior gaps are preserved when both sides contain a space; one-sided gaps are removed. Repeated same-line math spaces collapse to one. Script control-word operator gaps retain their authored spacing. See [formula formatting](Math-Formatting) for examples.
+Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer equation alignment continue to follow their own settings. Long single-formula displays use `math.columns`, falling back to `wrap.columns`; display indentation follows the corresponding named indentation rules. Known binary and relation gaps are normalized and script attachment gaps are tightened. Slash and paired-parenthesis interior gaps are preserved when both sides contain a space; one-sided gaps are removed. Repeated same-line math spaces collapse to one. Script control-word operator gaps retain their authored spacing. See [formula formatting](Math-Formatting) for examples.
+
+## Tree source layout
+
+`[trees] mode = "expand"` indents child bracket subtrees in `forest` environments and qtree's `\Tree`. The default mode is `"preserve"`; `"auto"` expands trees that exceed `trees.columns`, or `wrap.columns` when omitted. `forest = false` or `qtree = false` disables one dialect. Labels, options and braced contents remain literal; ambiguous optional syntax and deferred `\node`/`\edge` declarations retain their source layout. Leaves remain compact.
+
+`math.columns` and `trees.columns` accept values from 1 through 1,000,000. `math.break-priority` rejects repeated classes. See [structured source layout](Structured-Source) for complete key/value, column, list, and tree examples.
 
 ## File selection and inheritance
 
