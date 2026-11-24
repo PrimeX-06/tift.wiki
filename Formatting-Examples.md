@@ -139,7 +139,7 @@ x&=1\\longer&=a+b\\
 
 ```tex
 \begin{align}
-    x      & = 1     \\
+         x & = 1     \\
     longer & = a + b \\
 \end{align}
 \begin{pmatrix}
@@ -147,6 +147,22 @@ x&=1\\longer&=a+b\\
     333 & 4
 \end{pmatrix}
 ```
+
+## Inline PGFPlots tables
+
+By default, tift aligns the columns of literal whitespace-separated data in `\addplot table`. Inside an `axis` the result is:
+
+```tex
+\begin{axis}
+    \addplot table {
+        x   y
+        1   9
+        100 25
+    };
+\end{axis}
+```
+
+Set `breaks.pgfplots-tables = false` to keep the original rows. External files, macro data sources, and comma- or tab-separated input retain their data layout.
 
 ## TikZ paths and nested loops
 
@@ -262,7 +278,9 @@ One width budget covers prose, comments, and known ordinary-text arguments. `wra
 [wrap]
 mode = "wrap"
 columns = 48
-comments = true
+
+[comments]
+wrap = true
 
 [sentences]
 enabled = true
@@ -300,7 +318,7 @@ An existing short line stays here.
 
 ## Nested key/value and image options
 
-Nested key-setting commands expand from the inside out. Active wrapping supplies a width for image options, while filenames and grouped values retain their data. Empty percent comments preserve tight TeX spacing at inserted boundaries.
+Nested key-setting commands expand from the inside out. `\pgfkeys` splits entries only at top-level commas, so commas and equals signs inside grouped values, math or literal commands stay with their value. Handler definitions such as `/.code` and `/.style` keep their code bodies intact while the outer key list is formatted. Active wrapping supplies a width for image options, while filenames and grouped values retain their data. Empty percent comments preserve tight TeX spacing at inserted boundaries.
 
 **tift.toml**
 
@@ -339,9 +357,38 @@ mode = "expand"
 ]{figures/measurement-plot.pdf}
 ```
 
+## csquotes quotation headers
+
+csquotes display environments keep citation metadata in the opening header and leave the quotation body available to normal prose formatting. Foreign-language forms add a leading language argument.
+
+**Input**
+
+```tex
+\begin{displaycquote}[see][12]{smith2024}[.]A quoted sentence with its own paragraph.
+The continuation remains part of the quotation body.
+\end{displaycquote}
+
+\begin{foreigndisplayquote}{french}[Author][.]
+Texte cite avec accents et ponctuation.
+\end{foreigndisplayquote}
+```
+
+**Output**
+
+```tex
+\begin{displaycquote}[see][12]{smith2024}[.]
+    A quoted sentence with its own paragraph.
+    The continuation remains part of the quotation body.
+\end{displaycquote}
+
+\begin{foreigndisplayquote}{french}[Author][.]
+    Texte cite avec accents et ponctuation.
+\end{foreigndisplayquote}
+```
+
 ### Aligning key/value assignments
 
-Enable `arguments.align-equals` to align assignment operators in selected multiline option lists. The default is `false`.
+The default `arguments.align-equals = true` aligns assignment operators in selected multiline option lists.
 
 **tift.toml**
 
@@ -507,7 +554,7 @@ scope = "unprotected"
 [[replacements]]
 find = 'v([0-9]+)'
 replace = 'version $1'
-regex = true
+match = "regex"
 scope = "unprotected"
 ```
 
@@ -563,7 +610,9 @@ Escaped strings make trailing spaces, CRLF endings, blank lines, and the final n
 
 ```toml
 [whitespace]
-max-blank-lines = 1
+blank-lines = 1
+
+[output]
 line-ending = "lf"
 final-newline = "always"
 ```

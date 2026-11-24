@@ -23,6 +23,7 @@ Definition and style files receive package source handling, including internal `
 
 | Family | Representative coverage |
 |---|---|
+| Quotations | csquotes `displayquote`, `displaycquote`, foreign-language and hyphenation-aware display variants; citation, attribution and punctuation arguments stay in the environment header while quotation text remains formattable prose |
 | Tables and math | `tabular`, `tabular*`, long tables, amsmath, mathtools, tabularray, NiceArray/NiceMatrix, `tikzcd`, and TikZ matrix bodies |
 | Drawing | PGF/TikZ paths, literal foreach, pgfplots, pgfgantt, common diagram utilities, PSTricks/PGF environments |
 | Code and literal data | verbatim, FancyVerb/fvextra, listings, minted, moreverb, tcolorbox code factories, PythonTeX, newverbs, codehigh, scontents, filecontents, luacode/luadraw, and algorithmic/algpseudocode |
@@ -39,6 +40,8 @@ Definition and style files receive package source handling, including internal `
 | CJK authoring | ctex, xeCJK, xeCJKfntef, xpinyin, zhnumber, zhlipsum, CJK, CJKfntef, CJKnumb, and luatexja-fontspec |
 
 Coverage applies to documented literal forms. Package loading context, local redefinitions, explicit rules, and protection constrain the selected behavior. The [source registries](https://github.com/PrimeX-06/tift/tree/main/src/packages) list recognized package commands and environments.
+
+csquotes display environments keep their metadata separate from the quoted body. For example, `displaycquote` reads optional prenote and postnote slots, a citation key, and optional punctuation before the body; foreign-language variants read the language first. Inline commands such as `\textquote`, `\foreigntextquote` and `\textcquote` use their package-specific argument counts so the following prose is not absorbed into the quotation.
 
 Static column specifications cover 54 table and array environments. Tabularray supports ordered row/column/cell overrides, selectors, and span-aware measurement. See [table column alignment](Table-Alignment) for recognized grammar and fallback behavior. TikZ fragments with a `.tikz` extension use the normal TeX formatting pipeline.
 
@@ -84,7 +87,7 @@ The `fancyvrb-ex` environments `Example`, `CenterExample`, `SideBySideExample`, 
 
 Local environment definitions that activate `\obeyspaces`, `\obeylines`, or supported category-code changes protect their affected invocations. Definitions inside expl3 regions participate in the same source-order and scope rules. Redefinitions can restore ordinary formatting; definitions in inactive or literal content do not change later calls.
 
-Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Filecontents bodies preserve tabs, trailing spaces, and blank lines.
+Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Embedded `.bib` files in `filecontents` and `filecontents*` follow the BibTeX settings by default. Other payloads and unresolved filenames keep their original contents.
 
 LilyPond environments and the `\lily` / `\lilypond` recording commands retain their embedded music source. A fixed-signature local wrapper can inherit this protection when source analysis proves that every parameter occurrence stays inside an established recording argument. Parameters passed to delayed TeX hooks retain normal TeX syntax, including formattable mathematics.
 

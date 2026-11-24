@@ -7,7 +7,7 @@ Use tift through LaTeX Workshop's configurable `latexindent` adapter. The adapte
 Install tift with Rust 1.99.1 or later:
 
 ```sh
-cargo install tift --version 0.1.4 --locked --registry crates-io
+cargo install tift --version 0.1.8 --locked --registry crates-io
 tift --version
 ```
 
@@ -33,8 +33,6 @@ Run **Preferences: Open Workspace Settings (JSON)** from the command palette: **
     }
 }
 ```
-
-The [repository example](https://github.com/PrimeX-06/tift/blob/main/examples/latex-workshop.json) contains the same settings.
 
 | Setting | Purpose |
 |---|---|
@@ -69,7 +67,7 @@ width = 4
 mode = "preserve"
 columns = 88
 
-[whitespace]
+[output]
 line-ending = "preserve"
 final-newline = "preserve"
 ```

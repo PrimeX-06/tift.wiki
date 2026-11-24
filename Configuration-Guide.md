@@ -135,9 +135,11 @@ columns = 88
 
 [whitespace]
 remove-trailing = true
-max-blank-lines = 2
+blank-lines = 2
+
+[output]
 line-ending = "preserve"
-final-newline = "preserve"
+final-newline = "always"
 
 [files]
 exclude = ["generated/", "vendor/", "*.generated.tex"]

@@ -26,7 +26,7 @@ LaTeX Workshop's latexindent adapter sends a temporary file in the document dire
 
 Open the command palette and choose **Preferences: Open Workspace Settings (JSON)** to merge these settings. Open a `.tex` file, then run **Format Document** or save it. The default shortcut is **Shift+Alt+F** on Windows/Linux and **Shift+Option+F** on macOS. Set `editor.formatOnSave` to `false` for manual formatting.
 
-The repository retains this [settings example](https://github.com/PrimeX-06/tift/blob/main/examples/latex-workshop.json). The [VS Code guide](VS-Code) covers installation, absolute paths, configuration, and troubleshooting.
+The [VS Code guide](VS-Code) covers installation, absolute paths, configuration, and troubleshooting.
 
 ## Neovim / Conform
 
@@ -46,7 +46,7 @@ require("conform").setup({
 })
 ```
 
-Add formatting-on-save through your normal Conform setup. Root comments in chapter buffers remain available to tift. See the [complete example](https://github.com/PrimeX-06/tift/blob/main/examples/conform.lua).
+Add formatting-on-save through your normal Conform setup. Root comments in chapter buffers remain available to tift.
 
 ## pre-commit
 
@@ -80,7 +80,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.1
       - name: Install tift
-        run: cargo install tift --version 0.1.4 --locked --registry crates-io
+        run: cargo install tift --version 0.1.8 --locked --registry crates-io
       - name: Check formatting
         run: tift --no-cache --check .
 ```

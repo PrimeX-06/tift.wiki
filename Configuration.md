@@ -15,6 +15,8 @@ Settings are grouped by responsibility: layout (`indent`, `whitespace`, `breaks`
 | `indent.preamble` | `false` | Format structural indentation inside the preamble |
 | `indent.maximum` | unset | Limit total indentation columns; tabs count as `indent.width` |
 | `indent.categories.<category>` | category defaults | Indentation rule for a structural category |
+| `indent.beamer-columns`, `indent.beamer-overprint` | `true` | Indent standalone columns and overlay declarations |
+| `indent.pgfplots-panels`, `indent.bibliography-items` | `true` | Indent panel bodies and existing lines in bibliography items |
 | `indent.rules.<name>` | name defaults | Rule for a named environment, command, item, or special block |
 
 Each rule accepts `additional`, `width`, and `indent`. `additional = false` suppresses the block's extra indentation. `indent` supplies a literal whitespace unit and accepts spaces and tabs. A name rule takes precedence over its category rule. `document` defaults to `additional = false`; command and ordinary group category wrappers also have no additional level, while their argument bodies receive their own level.
@@ -36,7 +38,7 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | Field | Default | Behavior |
 |---|---|---|
 | `enabled` | `true` | Enable the alignment pass |
-| `width` | `"graphemes"` | Grapheme count or Unicode `"display"` columns |
+| `width` | `"display"` | Measure Unicode display columns. Select `"graphemes"` to count grapheme clusters. |
 | `environments` | built-in list | Array of environment names |
 | `delimiter` | `'&'` | Regex for a cell separator |
 | `row-break` | `'\\\\\*?|\\tabularnewline\*?'` | Regex for a row terminator |
@@ -45,13 +47,18 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `backtrack-limit` | `1000000` | Enhanced regex backtracking budget |
 | `spaces-before`, `spaces-after` | `1` | Spacing around delimiters |
 | `spaces-before-row-break` | `1` | Spacing before row terminators |
+| `align-equation-labels` | `true` | Align trailing labels in supported equation environments within `wrap.columns` |
+| `align-decimals` | `true` | Align decimal mantissas in supported numeric columns |
+| `align-by-section` | `false` | Measure table sections independently |
+| `row-wrap-columns` | unset | Fold wide table rows at outer cell boundaries |
+| `tikzcd-arrows` | `false` | Put outgoing arrows of a diagram node on separate lines |
 | `align-row-breaks` | `true` | Align row terminators |
-| `align-last-row-break` | `false` | Include the final row terminator |
+| `align-last-row-break` | `true` | Include the final row terminator |
 | `align-content-after-row-break` | `false` | Align content after row terminators |
 | `spaces-after-row-break` | `1` | Spacing before trailing content |
 | `format-children` | `true` | Format nested eligible alignment blocks |
 | `column-spec` | `"preserve"` | `"auto"` expands wide column preambles; `"expand"` puts each logical column on its own source line |
-| `multicolumn` | `false` | Interpret `\multicolumn` logical column spans; `justification = "columns"` enables spans automatically |
+| `multicolumn` | `true` | Count logical spans in `\multicolumn` cells, including with uniform justification |
 | `short-rows` | `"align"` | `"align"` or `"preserve"` |
 | `justification` | `"columns"` | Literal column-spec alignment by default; uniform cell `"left"`, `"right"`, or `"center"` alignment |
 | `delimiter-justification` | `"left"` | `"left"`, `"right"`, or `"center"` alignment of variable-width separator matches |
@@ -91,10 +98,10 @@ justification = "left"
 
 | Field | Default | Behavior |
 |---|---|---|
-| `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
+| `wrap.align-description` | `false` | Align description bodies and their continuation lines |
+| `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, overflow carry `"stable"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
 | `wrap.columns` | `80` | Target width, including indentation |
 | `wrap.stage` | `"before"` | `"before"` or `"after"` text-layout stage |
-| `wrap.comments` | `false` | Reflow comment-only lines and long trailing comments; `wrap` retains old boundaries and `rewrap` joins matching comment lines |
 | `wrap.prose-commands` | `[]` | Additional command names eligible at the start of prose lines |
 | `wrap.text-commands` | unset | Use safe built-in ordinary-text parameter selection during wrapping; an explicit list limits selection and `[]` disables it |
 | `wrap.break-chars` | `[]` | Additional single characters after which width-triggered prose breaks are allowed |
@@ -138,7 +145,10 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | `arguments.commands` | `pgfkeys`, `tikzset`, `pgfplotsset`, common package key-setting commands, and expl3 key lists | Selected command names without a backslash |
 | `arguments.split-commas` | `true` | Expand at commas owned by the selected argument |
 | `arguments.split-equals` | `false` | Allow a break after the first top-level equals in an item |
-| `arguments.align-equals` | `false` | Align assignment operators in multiline literal key/value lists; overridable per command |
+| `arguments.align-consecutive` | `false` | Align argument columns in adjacent standalone calls of the same command |
+| `arguments.graphics-paths` | `"auto"` | Expand long, multiline or four-directory graphics paths. Also accepts `"preserve"` and `"expand"`. |
+| `arguments.listings-literate` | `true` | Put each listings literal substitution on a separate line |
+| `arguments.align-equals` | `true` | Align assignment operators in multiline literal key/value lists. Each command can override this setting. |
 | `arguments.rules.<name>.argument` | `0` | Zero-based brace argument index, below 256 |
 | `arguments.rules.<name>.optional-argument` | unset | Select a zero-based optional bracket argument instead, below 256; requires a known signature or explicit optional syntax |
 
@@ -173,6 +183,15 @@ Expansion considers the command prefix, indentation, Unicode display width, tab 
 Tight generated boundaries use `%` to preserve TeX token spacing. Empty comments can be reprocessed at a narrower width when doing so preserves token boundaries. Comments containing text, blank paragraphs, and empty-comment boundaries that separate a control word from following letters retain their argument layout. Explicit `syntax.commands` arity and optional-argument settings limit argument selection. Eligible nested command arguments are rendered from the inside out, with each command's own layout rule. Custom rules select declared brace or optional bracket groups; arbitrary command execution and unbraced parameter grammars require explicit syntax and retain conservative handling.
 
 ## Structural line breaks
+
+| Field | Default | Behavior |
+|---|---|---|
+| `breaks.pgfplots-tables` | `true` | Align literal whitespace-separated inline data in `\addplot table` and `\addplot3 table` |
+| `breaks.pgfplots-named-tables` | `true` | Align existing rows of literal named `\pgfplotstableread` tables |
+| `breaks.pgfplots-coordinates` | `false` | Put literal plot coordinates on separate lines |
+| `breaks.split-cmidrules` | `true` | Place consecutive standalone booktabs `\cmidrule` commands on separate lines |
+| `breaks.tikz-path-columns` | unset | Split long drawing paths at the selected column budget |
+
 
 `breaks.enabled` defaults to `true`. Ordinary environments use `body = "line"`, `end = "line"`, and `row = "line"`. Their default begin placement follows structure: known block environments start a source line, and box environments such as `tabular` and `minipage` start a line inside block containers such as `table` and `figure`. Math fragments, command arguments, alignment cells, unknown environments, and locally redefined environments keep their external adjacency. Eligible following captions start a source line; other `after` boundaries are preserved. `row` applies after complete top-level `\\` and `\tabularnewline` terminators, including their star and `[spacing]` modifiers. Brace groups retain their internal row layout, while nested explicit environments use their own row rule. The `document` environment preserves rows by default, as does text outside environments. Loops and table rules use the defaults described below; other structural categories have no built-in boundary changes. Rules live in `breaks.categories.<category>` and `breaks.rules.<name>`. A name rule takes precedence over its category; an explicit category rule takes precedence over built-in defaults. Each selected rule supplies its own boundary values, with unspecified values set to `"preserve"`.
 
@@ -407,9 +426,15 @@ For a chapter included by the root, declarations are collected in input order th
 
 Only selected formatting targets are written or printed; reading a dependency for declarations does not add it as a formatting target. TOML discovery and file overrides continue to use the target file's path. The library does not read files; CLI project context is supplied as inferred configuration. `--replacement-only` and BibTeX inputs skip declaration context.
 
-## Whitespace
+## Comments
 
-`whitespace.remove-trailing = true` removes unprotected line-end whitespace. `before-processing = false` selects cleanup after layout. `preserve-blank-lines = true` retains blank lines up to the default `max-blank-lines = 2`. Set this value to any nonnegative maximum. Literal source, macro bodies, multiline Bib values and Bib comment entries keep their protected contents. `line-ending` accepts `"preserve"`, `"lf"`, and `"crlf"`; `final-newline` accepts `"preserve"`, `"always"`, and `"never"`.
+`comments.wrap` reflows comment-only lines and long trailing comments during prose wrapping. `comments.align-trailing` aligns consecutive spaced end-of-line comments at the same indentation. Both options default to `false`.
+
+## Whitespace and output
+
+`whitespace.remove-trailing = true` removes unprotected line-end whitespace. `whitespace.before-processing` enables an additional cleanup before layout and defaults to `false`. `whitespace.blank-lines` caps consecutive blank lines at 2 by default. Use 0 to remove them or `"unlimited"` to retain them all. Literal source, macro bodies, multiline Bib values and Bib comment entries keep their protected contents.
+
+`output.line-ending` defaults to `"preserve"` and also accepts `"lf"` and `"crlf"`. `output.final-newline` defaults to `"always"`, which ends editable nonempty text with a newline. Use `"preserve"` to keep the original ending or `"never"` to remove trailing newlines outside protected regions.
 
 ## Replacements
 
@@ -419,22 +444,25 @@ Each `[[replacements]]` table requires a nonempty `find`. `replace` supplies its
 [[replacements]]
 find = '(?<=\b)colour\b'
 replace = 'color'
-regex = true
-engine = "enhanced"
+match = "enhanced"
 stage = "after"
 scope = "unprotected"
 count = 1
 backtrack-limit = 1000000
 ```
 
-`engine = "rust"` uses linear regular expressions; `"enhanced"` supports lookaround and backreferences. Regex replacements support capture interpolation such as `$1` and `${name}`. `count` limits matches across the whole file, including separate unprotected spans. Rules execute in declaration order within their stage. `scope = "all"` permits changes to literal/protected contents. `replacement-only = true` or `--replacement-only` runs configured replacement stages without other layout passes.
+`match = "literal"` matches text literally by default. `"regex"` uses Rust regular expressions and `"enhanced"` supports lookaround and backreferences. Regex replacements support capture interpolation such as `$1` and `${name}`. `count` limits matches across the whole file, including separate unprotected spans. Rules execute in declaration order within their stage. `scope = "all"` permits changes to literal/protected contents. `replacement-only = true` or `--replacement-only` runs configured replacement stages without other layout passes.
 
 ## BibTeX and BibLaTeX
 
-These options belong under `[bibtex]` and apply to `.bib` files.
+These options belong under `[bibtex]` and apply to standalone `.bib` files and eligible embedded bibliographies.
 
 | Field | Default | Behavior |
 |---|---|---|
+| `format-filecontents` | `true` | Format `.bib` data in `filecontents` and `filecontents*` using the active bibliography settings |
+| `separate-entries` | `true` | Leave a blank line between regular bibliography entries |
+| `compact-strings` | `false` | Group short literal `@string` assignments within `wrap.columns` |
+| `name-list-columns`, `related-columns`, `keyword-columns`, `concat-columns` | unset | Width thresholds for author/editor lists, related keys, keywords, and concatenated values, respectively |
 | `normalize` | `true` | Normalize assignment layout |
 | `name-case` | `"preserve"` | Preserve entry-type and field-name case; select `"lower"` or `"upper"` for uniform case |
 | `align-fields` | `true` | Align assignments when normalization is enabled |
@@ -484,6 +512,8 @@ The native math stage applies to eligible formulas in ordinary TeX, style, class
 Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer equation alignment continue to follow their own settings. Long single-formula displays use `math.columns`, falling back to `wrap.columns`; display indentation follows the corresponding named indentation rules. Known binary and relation gaps are normalized and script attachment gaps are tightened. Slash and paired-parenthesis interior gaps are preserved when both sides contain a space; one-sided gaps are removed. Repeated same-line math spaces collapse to one. Script control-word operator gaps retain their authored spacing. See [formula formatting](Math-Formatting) for examples.
 
 ## Tree source layout
+
+`trees.dirtree = true` indents existing directory records by their numeric levels.
 
 `[trees] mode = "expand"` indents child bracket subtrees in `forest` environments and qtree's `\Tree`. The default mode is `"preserve"`; `"auto"` expands trees that exceed `trees.columns`, or `wrap.columns` when omitted. `forest = false` or `qtree = false` disables one dialect. Labels, options and braced contents remain literal; ambiguous optional syntax and deferred `\node`/`\edge` declarations retain their source layout. Leaves remain compact.
 

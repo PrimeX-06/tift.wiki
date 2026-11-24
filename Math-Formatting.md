@@ -61,6 +61,20 @@ $a \xleftrightarrow[x + y]{n = m} b$
 
 Paired-delimiter declarations (`DeclarePairedDelimiter`, `DeclarePairedDelimiterX`, and `DeclarePairedDelimiterXPP`) retain their declaration arguments. Generated custom command names use custom syntax settings. Source redefinitions and explicit syntax rules take precedence. Breqn bodies retain their authored line boundaries.
 
+## Paired equations
+
+With the default `alignment.justification = "columns"`, `align`, `aligned`, `alignat`, `alignedat`, `flalign`, and the extended alignat forms align every left-hand side to the right and every right-hand side to the left. The pattern repeats for each pair. `split` uses one pair, and `eqnarray` uses right, center, and left columns. `empheq` follows the wrapped alignment environment.
+
+```tex
+\begin{align}
+        x & = 1     & total & = a + b \label{eq:one} \\
+    speed & = c + d &     t & = 0     \label{eq:two} \\
+          & = e     &       & = f
+\end{align}
+```
+
+Trailing equation labels align within `wrap.columns`. Set `alignment.align-equation-labels = false` to leave the label next to its formula.
+
 ## Display line breaks
 
 Use `math.wrap` to choose how eligible display bodies handle line breaks:

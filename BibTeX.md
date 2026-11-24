@@ -30,6 +30,21 @@ Normalization aligns `=` assignments. Entry types and regular field names keep t
 | `sort-by` | `["key"]` | Use citation keys, entry types, or field names as successive sort criteria |
 | `case-sensitive` | `false` | Compare sort values case-insensitively by default |
 
+## Embedded bibliographies
+
+A literal `.bib` filename in `filecontents` or `filecontents*`, including `\jobname.bib`, uses the same field layout, sorting, and cleanup settings as a standalone bibliography. For example, `@book{lee,title={Optics},year={2020}}` becomes:
+
+```tex
+\begin{filecontents*}{refs.bib}
+@book{lee,
+    title = {Optics},
+    year  = {2020},
+}
+\end{filecontents*}
+```
+
+Set `bibtex.format-filecontents = false` to keep the original payload. Other file extensions and unresolved filename macros retain their source layout.
+
 ## Name case
 
 ```toml
@@ -61,7 +76,7 @@ Directive types such as `@string`, `@preamble`, and `@comment` follow the same n
 
 Values keep their whitespace and expression structure. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
 
-With `value-delimiters = "braces"`, a quoted literal piece becomes a braced literal piece. With `value-delimiters = "quotes"`, a braced piece is converted only when its outer level contains no unescaped quote. Nested quotes protected by braces and escaped TeX accent commands retain their spelling. Unsafe pieces stay as authored.
+With `value-delimiters = "braces"`, a quoted literal piece becomes a braced literal piece. With `value-delimiters = "quotes"`, a braced piece is converted only when its outer level contains no quotation mark. Nested quotes protected by braces and TeX accent commands retain their spelling. Unsafe pieces stay as authored.
 
 ```toml
 [bibtex]
@@ -161,10 +176,10 @@ remove-empty-fields = true
 | Setting | Behavior |
 |---|---|
 | `months` | Convert a single quoted or braced English month name, abbreviation, or month number to the standard `jan`–`dec` macro. Bare numeric months also convert. Custom macro references and concatenations remain intact. |
-| `sentence-case-titles` | Repair entirely uppercase `title`, `booktitle`, and `journaltitle` values using sentence case. Nested braces protect names and acronyms. Mixed case titles, TeX command names, and mathematical values remain intact. |
+| `sentence-case-titles` | Repair entirely uppercase `title`, `booktitle`, and `journaltitle` values using sentence case. Nested braces protect names and acronyms. Mixed case titles, TeX command names, and mathematical values remain intact. Short uppercase initials, recognized longer acronyms, and digit-bearing terms retain their spelling. Ambiguous longer names still need braces. |
 | `remove-duplicate-fields` | Remove identical repeated assignments using case insensitive field-name matching. Preserve conflicting assignments and report their source positions. Comments from removed assignments remain in the entry. |
 | `remove-empty-fields` | Remove quoted or braced values containing only whitespace. Preserve attached comments. Macro expressions remain intact. |
-| `merge-duplicate-entries` | Consolidate compatible entries with the same exact citation key and case insensitive entry type. Combine complementary fields and preserve comments. Conflicting records remain in the output with a warning. |
+| `merge-duplicate-entries` | Consolidate identical entries with the same exact citation key, case insensitive entry type, and complete field set. Preserve comments and keep complementary, subset, and conflicting records separate with a warning. |
 | `normalize-urls` | Trim literal `url` and `doi` values, unwrap a complete `\url{…}` wrapper, and remove TeX escapes from `%`, `&`, `#`, and `_` within those values. Values containing unresolved TeX commands remain intact with a warning. |
 | `escape-special-characters` | Escape raw `%`, `&`, `#`, `_`, `~`, and `^` in descriptive literal fields, including titles, notes, names, and publisher metadata. Preserve existing escapes, command operands, and mathematical values. URL and DOI values use `normalize-urls`. |
 | `generate-missing-keys` | Fill an empty citation key using the first author's surname, year, and first title word. Retain Unicode letters and numbers. Add deterministic numeric suffixes to avoid existing keys. Existing keys and references remain intact. |
@@ -224,14 +239,14 @@ months = true
 
 Entries with the same key can merge within a consecutive run of regular entries. String definitions, preambles, standalone comments, formatting directives, and other source text form boundaries. Different citation keys retain their identities.
 
-For example, with `merge-duplicate-entries = true`, these records combine their fields:
+With `merge-duplicate-entries = true`, these complementary records remain separate:
 
 ```bibtex
 @article{study, title={A study}, year=2024}
 @article{study, title={A study}, doi={10.1234/example}}
 ```
 
-The merged entry contains `title`, `year`, and `doi`. If their `title` values differ, both records remain and tift reports a conflict. Once a key has conflicting records, later complementary records remain separate because their intended target is ambiguous. Complete identical records can still consolidate.
+Both records retain their own fields and tift reports a warning. Complete identical records can consolidate. Repeated assignments keep their authored order, and signatures compare actual values in a deterministic ordered index.
 
 ### Diagnostics and preservation
 

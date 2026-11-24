@@ -42,7 +42,7 @@ enabled = true
 enabled = false
 ```
 
-`width = "graphemes"` is the default. `"display"` measures Unicode display columns. Default `justification = "columns"` follows recognized table specifications and accounts for logical `\multicolumn` spans. Rules also support uniform left/center/right justification, short rows, excluded measurements, custom delimiter and row regexes, and row-terminator alignment. See [table column alignment](Table-Alignment) for specifications and spans, and [formula formatting](Math-Formatting) for source spacing and display breaks.
+`width = "display"` measures Unicode display columns by default. Default `justification = "columns"` follows recognized table specifications and accounts for logical `\multicolumn` spans. Rules also support uniform left/center/right justification, short rows, excluded measurements, custom delimiter and row regexes, and row-terminator alignment. See [table column alignment](Table-Alignment) for specifications and spans, and [formula formatting](Math-Formatting) for source spacing and display breaks.
 
 For a custom `tikzcd` separator:
 
@@ -77,7 +77,9 @@ Complete table rules such as `\hline`, `\cmidrule`, and `\specialrule` inherit t
 [wrap]
 mode = "wrap"
 columns = 88
-comments = true
+
+[comments]
+wrap = true
 
 [sentences]
 enabled = true
@@ -96,7 +98,7 @@ Sentence splitting retains old breaks within each sentence by default. Setting `
 
 ## Command arguments
 
-Known key-setting commands such as `\pgfkeys`, `\tikzset`, and `\pgfplotsset` can expand at top-level commas. Automatic mode preserves existing fitting layout and needs an active width constraint. An active prose wrap supplies its width as fallback.
+Known key-setting commands such as `\pgfkeys`, `\pgfqkeys`, `\tikzset`, and `\pgfplotsset` can expand at top-level commas. Nested groups, math, escaped separators, comments and verbatim-like data do not become key boundaries. For PGF keys, `.code`, `.style`, `.append code` and `.prepend code` handler bodies remain delayed code while the surrounding key list can be laid out. Automatic mode preserves existing fitting layout and needs an active width constraint. An active prose wrap supplies its width as fallback.
 
 ```toml
 [arguments]
@@ -111,7 +113,7 @@ columns = 60
 
 Explicit `mode = "expand"` requests multiline layout; `"preserve"` keeps the selected argument. Brace `argument` and bracket `optional-argument` indices start at zero. Nested selected commands are formatted from the inside out. Groups, escaped separators, math, literal data, and filename content retain their boundaries.
 
-`arguments.align-equals = true` aligns assignment operators in selected multiline lists. It defaults to `false` and can be overridden per command. See the [key/value example](Formatting-Examples#aligning-keyvalue-assignments).
+`arguments.align-equals = true` aligns assignment operators in selected multiline lists by default. Each command can override this setting. See the [key/value example](Formatting-Examples#aligning-keyvalue-assignments).
 
 ## BibTeX
 
@@ -126,11 +128,13 @@ Literal value contents remain protected. TeX project declaration scanning is ski
 
 ## Whitespace and replacements
 
-Trailing whitespace is removed outside protection. Blank-line runs default to at most two lines. BOMs, LF/CRLF endings, and final-newline state are preserved.
+Trailing whitespace is removed outside protection. Blank-line runs default to at most two lines. The formatter retains the BOM and the source line-ending style and completes the last editable line with a newline.
 
 ```toml
 [whitespace]
-max-blank-lines = 1
+blank-lines = 1
+
+[output]
 line-ending = "lf"
 final-newline = "always"
 

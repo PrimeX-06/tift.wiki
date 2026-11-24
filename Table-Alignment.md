@@ -108,6 +108,8 @@ Selectors include numeric lists, ranges, all rows/columns (`-`), trailing indice
 
 ## Spans and protection
 
+Cell widths use Unicode display columns by default. A `\multicolumn{2}{c}{Total}` cell occupies the first two logical columns, so the following value aligns with column three. This also applies with uniform left, center, or right justification.
+
 Top-level `\SetCell`, `\SetRow`, `\SetColumn`, `\SetRows`, `\SetColumns`, and `\SetCells` apply after the header in source order. Singular row and column commands select their current logical row or column; plural commands select all corresponding entries. Later commands can override earlier cells. Grouped and nested environment settings retain their local scope. A spanning anchor and its empty `&` placeholders are measured against the combined width of their columns. The following real column boundary aligns with ordinary rows; internal placeholder delimiters move with the anchor. Every original `&` is retained. Cells covered by a row span retain their placeholders and do not contribute to measured column widths.
 
 ```tex

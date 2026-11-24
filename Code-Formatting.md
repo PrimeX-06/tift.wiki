@@ -76,6 +76,6 @@ Literal protection covers supported listings, minted, FancyVerb, PythonTeX, newv
 
 Complete math regions and protected content are opaque to the dedicated printer. This includes standard math delimiters and environments, `\ensuremath`, fractions, roots, and other known math-argument commands. Their original source is restored after code layout. The separate native math stage is enabled by default for ordinary TeX and eligible docstrip formulas; it controls recognized formula spacing and line breaks. Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer math alignment continue to apply.
 
-Formatting controls, verbatim, and configured raw content preserve internal indentation, trailing spaces, and line breaks. Ordinary selected code fragments retain their layout if dedicated parsing or opaque restoration cannot be completed safely. BOM, CRLF, and final newlines follow global whitespace settings.
+Formatting controls, verbatim, and configured raw content preserve internal indentation, trailing spaces, and line breaks. Ordinary selected code fragments retain their layout if dedicated parsing or opaque restoration cannot be completed safely. The input BOM is preserved. `[output]` controls line endings and the final newline.
 
 See [configuration](Configuration) for formatting controls and file-specific settings.
