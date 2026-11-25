@@ -87,7 +87,7 @@ The `fancyvrb-ex` environments `Example`, `CenterExample`, `SideBySideExample`, 
 
 Local environment definitions that activate `\obeyspaces`, `\obeylines`, or supported category-code changes protect their affected invocations. Definitions inside expl3 regions participate in the same source-order and scope rules. Redefinitions can restore ordinary formatting; definitions in inactive or literal content do not change later calls.
 
-Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Embedded `.bib` files in `filecontents` and `filecontents*` follow the BibTeX settings by default. Other payloads and unresolved filenames keep their original contents.
+Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Inside `filecontents` and `filecontents*`, a recognized extension selects the corresponding formatter, including `.tex`, `.sty`, `.bib`, and `.bst`. Unsupported extensions and unresolved filename macros keep their original contents.
 
 LilyPond environments and the `\lily` / `\lilypond` recording commands retain their embedded music source. A fixed-signature local wrapper can inherit this protection when source analysis proves that every parameter occurrence stays inside an established recording argument. Parameters passed to delayed TeX hooks retain normal TeX syntax, including formattable mathematics.
 

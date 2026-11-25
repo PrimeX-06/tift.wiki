@@ -29,7 +29,7 @@ The algorithm stage preserves math-mode `\;` and formula source while laying out
 
 ## algorithmic and algpseudocode
 
-The `algorithmic` environment from algorithms/algorithmicx, including algpseudocode, preserves its body as literal pseudocode. Its optional line-number header remains attached. The surrounding algorithm float retains ordinary environment indentation.
+Inside `algorithmic`, tift indents matched algpseudocode blocks such as `\If` … `\EndIf` and `\For` … `\EndFor`. The `\Else` and `\ElsIf` lines align with their opening `\If`. The optional line-number header stays attached. Bodies with mismatched blocks or a recognized legacy `algorithmic` package retain their indentation. Set `indent.algpseudocode = false` to preserve the authored body layout.
 
 ## expl3
 

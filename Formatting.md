@@ -69,6 +69,8 @@ after = "preserve"
 
 Set `[breaks] enabled = false` to preserve structural boundaries globally. Name and category rules replace their selected boundary defaults; unspecified values in an explicit rule use `"preserve"`. Math fragments, command parameters, alignment cells, and unknown or locally redefined environments retain conservative external adjacency.
 
+By default, consecutive same-row `\cmidrule` commands stay together. Set `breaks.split-cmidrules = true` to put each rule on its own line.
+
 Complete table rules such as `\hline`, `\cmidrule`, and `\specialrule` inherit their environment's row policy. Tight inserted boundaries use empty `%` comments when needed to preserve TeX spacing. Grouped row content such as `\substack` retains its own line layout.
 
 ## Prose and sentences

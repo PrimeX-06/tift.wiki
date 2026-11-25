@@ -4,7 +4,7 @@
 tift [OPTIONS] [PATHS]...
 ```
 
-Paths can name files and directories. With no paths, the current directory is scanned recursively for `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.dtx`, and `.ins`. Use one `-` input to read stdin. `--stdin-filename` supplies its file kind and path for configuration and overrides. TikZ source fragments use ordinary TeX formatting, including paths, loops, math, and project declarations.
+Paths can name files and directories. With no paths, the current directory is scanned recursively for `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.bst`, `.dtx`, and `.ins`. Use one `-` input to read stdin. `--stdin-filename` supplies its file kind and path for configuration and overrides. TikZ source fragments use ordinary TeX formatting, including paths, loops, math, and project declarations.
 
 ## Input and output modes
 

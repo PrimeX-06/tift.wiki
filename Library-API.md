@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-tift = "0.1.8"
+tift = "0.1.9"
 ```
 
 ```rust
@@ -31,7 +31,7 @@ Rust 1.99.1 is the minimum version. `Config::default()` selects built-in setting
 
 | Type/function | Purpose |
 |---|---|
-| `FileKind::{Tex, Tikz, Style, Class, Bibtex, Dtx, Ins}` | Select source kind |
+| `FileKind::{Tex, Tikz, Style, Class, Bibtex, Bst, Dtx, Ins}` | Select source kind |
 | `FileKind::from_path` | Recognize supported extensions case-insensitively |
 | `Config` | Serializable typed configuration |
 | `Config::default_toml()` | Generate an editable TOML file with built-in settings |

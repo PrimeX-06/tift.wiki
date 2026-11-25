@@ -15,6 +15,7 @@ Settings are grouped by responsibility: layout (`indent`, `whitespace`, `breaks`
 | `indent.preamble` | `false` | Format structural indentation inside the preamble |
 | `indent.maximum` | unset | Limit total indentation columns; tabs count as `indent.width` |
 | `indent.categories.<category>` | category defaults | Indentation rule for a structural category |
+| `indent.algpseudocode` | `true` | Indent matched control flow inside an `algorithmic` environment |
 | `indent.beamer-columns`, `indent.beamer-overprint` | `true` | Indent standalone columns and overlay declarations |
 | `indent.pgfplots-panels`, `indent.bibliography-items` | `true` | Indent panel bodies and existing lines in bibliography items |
 | `indent.rules.<name>` | name defaults | Rule for a named environment, command, item, or special block |
@@ -101,6 +102,10 @@ justification = "left"
 | `wrap.align-description` | `false` | Align description bodies and their continuation lines |
 | `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, overflow carry `"stable"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
 | `wrap.columns` | `80` | Target width, including indentation |
+| `wrap.prefer-sentence-ends` | `true` | On overflow, prefer a nearby sentence ending, then a Chinese comma, semicolon, or colon |
+| `wrap.keep-reference-names` | `true` | Keep a reference name such as `Figure` with the following literal `\ref` |
+| `wrap.keep-number-units` | `true` | Keep plain quantities such as `250 ms` and `37 °C` together |
+| `wrap.avoid-lone-last-word` | `false` | Keep the last two English words together when they fit on a continuation line |
 | `wrap.stage` | `"before"` | `"before"` or `"after"` text-layout stage |
 | `wrap.prose-commands` | `[]` | Additional command names eligible at the start of prose lines |
 | `wrap.text-commands` | unset | Use safe built-in ordinary-text parameter selection during wrapping; an explicit list limits selection and `[]` disables it |
@@ -189,7 +194,7 @@ Tight generated boundaries use `%` to preserve TeX token spacing. Empty comments
 | `breaks.pgfplots-tables` | `true` | Align literal whitespace-separated inline data in `\addplot table` and `\addplot3 table` |
 | `breaks.pgfplots-named-tables` | `true` | Align existing rows of literal named `\pgfplotstableread` tables |
 | `breaks.pgfplots-coordinates` | `false` | Put literal plot coordinates on separate lines |
-| `breaks.split-cmidrules` | `true` | Place consecutive standalone booktabs `\cmidrule` commands on separate lines |
+| `breaks.split-cmidrules` | `false` | Keep consecutive same-row `\cmidrule` commands together. Enable for one rule per line. |
 | `breaks.tikz-path-columns` | unset | Split long drawing paths at the selected column budget |
 
 
@@ -275,7 +280,7 @@ An explicit literal `\documentclass{elegantbook}`, `elegantpaper`, or `elegantno
 
 Class grammar inference skips protected or nested fake declarations and respects local environment redefinitions and explicit `syntax.environment-arguments` settings. External `\PassOptionsToClass` and top-level `\ekv` Book settings use conservative handling. The library does not inspect external class files or infer their versions. Older ElegantBook releases with mandatory title and label arguments require explicit settings.
 
-Under normal catcodes, the built-in boundary policy for unknown environments uses `"comment-line"` at tightly adjacent body/end boundaries to preserve TeX whitespace semantics. Existing whitespace uses a normal line break. Explicit name or category rules use their requested modes. Verbatim and other protected regions retain their boundaries; `filecontents` environments named in `protect.file-contents` retain their complete source, including tabs, trailing spaces and blank lines. Set `protect.file-contents = []` to allow formatting within them. Dynamic tokenization requires source protection. See [environment boundary behavior](Formatting) for examples and semantic checks.
+Under normal catcodes, the built-in boundary policy for unknown environments uses `"comment-line"` at tightly adjacent body/end boundaries to preserve TeX whitespace semantics. Existing whitespace uses a normal line break. Explicit name or category rules use their requested modes. The outer TeX passes preserve environments listed in `protect.file-contents`. For `filecontents` and `filecontents*`, a separate pass formats payloads with recognized filenames. Set `bibtex.format-filecontents = false` to preserve those payloads too. Dynamic tokenization requires source protection. See [environment boundary behavior](Formatting) for examples and semantic checks.
 
 ## Syntax and protection
 
@@ -459,7 +464,7 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 
 | Field | Default | Behavior |
 |---|---|---|
-| `format-filecontents` | `true` | Format `.bib` data in `filecontents` and `filecontents*` using the active bibliography settings |
+| `format-filecontents` | `true` | Select the formatter for `filecontents` and `filecontents*` by the declared filename extension |
 | `separate-entries` | `true` | Leave a blank line between regular bibliography entries |
 | `compact-strings` | `false` | Group short literal `@string` assignments within `wrap.columns` |
 | `name-list-columns`, `related-columns`, `keyword-columns`, `concat-columns` | unset | Width thresholds for author/editor lists, related keys, keywords, and concatenated values, respectively |

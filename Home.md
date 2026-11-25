@@ -1,6 +1,6 @@
 # tift documentation
 
-tift is a configurable formatter for LaTeX and BibTeX source, available as a command-line program and a Rust library. It formats `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.dtx`, and `.ins` files on Windows, Linux, and macOS.
+tift is a configurable formatter for LaTeX and BibTeX source, available as a command-line program and a Rust library. It formats `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.bst`, `.dtx`, and `.ins` files on Windows, Linux, and macOS.
 
 Supported CJK syntax includes ctex, xeCJK, xeCJKfntef, xpinyin, zhnumber, zhlipsum, CJK, CJKfntef, CJKnumb, and luatexja-fontspec. Font options, pronunciation data, Chinese numerals, CJK environments, and underline annotations remain intact while surrounding source is formatted.
 

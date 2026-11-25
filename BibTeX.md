@@ -30,7 +30,17 @@ Normalization aligns `=` assignments. Entry types and regular field names keep t
 | `sort-by` | `["key"]` | Use citation keys, entry types, or field names as successive sort criteria |
 | `case-sensitive` | `false` | Compare sort values case-insensitively by default |
 
-## Embedded bibliographies
+## Classic BibTeX styles
+
+Preview a style with `tift --diff journal.bst`. Top-level commands start on separate lines. Function bodies use the project indentation, and quoted strings retain their contents. For example, `FUNCTION {write.title} {title write$}` formats as follows.
+
+```bst
+FUNCTION {write.title} {
+    title write$
+}
+```
+
+## Embedded files
 
 A literal `.bib` filename in `filecontents` or `filecontents*`, including `\jobname.bib`, uses the same field layout, sorting, and cleanup settings as a standalone bibliography. For example, `@book{lee,title={Optics},year={2020}}` becomes:
 
@@ -43,7 +53,7 @@ A literal `.bib` filename in `filecontents` or `filecontents*`, including `\jobn
 \end{filecontents*}
 ```
 
-Set `bibtex.format-filecontents = false` to keep the original payload. Other file extensions and unresolved filename macros retain their source layout.
+Set `bibtex.format-filecontents = false` to keep the original payload. The declared filename also selects the formatter for other supported types, including `.bst`, `.sty`, and `.tex`. Unsupported extensions and unresolved filename macros retain their source layout.
 
 ## Name case
 
