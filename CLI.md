@@ -32,6 +32,8 @@ tift --backup=3 main.tex
 tift --lines '3,7-12,!9' main.tex
 ```
 
+## Selecting lines
+
 Range expressions accept single lines, closed ranges, comma-separated selections, and `!` exclusions. Unselected physical lines retain their bytes. Cross-boundary transformations are retained as original source and produce warnings; select the complete paragraph or block when necessary.
 
 To preview the staged and unstaged edits to your paper, run `tift --diff --changed-since HEAD` from the project root. To apply the changes, run `tift --changed-since HEAD`. A commit or tag can replace `HEAD`. New, non-ignored inputs are formatted in full. A deletion alone selects no current line. Use one selection option per invocation. All paths must belong to one Git worktree. Use `--lines` for a manual selection or stdin.
@@ -78,9 +80,7 @@ Unknown or conflicting declarations, invalid byte sequences, BOM conflicts, and 
 
 `--config` conflicts with `--no-config`; `--wrap`, `--rewrap`, `--stable-wrap`, and `--no-wrap` are mutually exclusive. `--show-config` excludes formatting and trace modes. It accepts a virtual path and reports configuration sources, matched overrides, and exclusions. Root comments and source declarations are resolved during actual formatting.
 
-Generate a project file with `tift --dump-config > tift.toml`. The command prints stable defaults and leaves package-derived environment lists dynamic. Use `--show-config` when you need the effective settings for a particular source path.
-
-`--dump-config` runs on its own, without input paths or other options. It does not read configuration files or format sources. Its TOML output has the same effective values as built-in defaults; optional unset values and automatically maintained lists are omitted.
+Run `tift --dump-config > tift.toml` to generate an editable default configuration. This command runs on its own. The generated file omits unset values and package-derived lists so built-in package support stays active.
 
 ```sh
 tift --rewrap --wrap-width 88 main.tex

@@ -1,5 +1,7 @@
 # Rust library API
 
+Compile a configuration once and pass it with a source string and file kind to `format`. The result contains the formatted text and any diagnostics. Check their severity before using the result as a successful format.
+
 ## Dependency and full-document formatting
 
 ```toml

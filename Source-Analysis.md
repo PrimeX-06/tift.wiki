@@ -1,6 +1,6 @@
 # Local definitions and source diagnostics
 
-tift recognizes local command definitions and environment aliases so a document can keep its own shortcuts while receiving consistent indentation, math spacing, and alignment. Definitions in local packages, classes, and included files also contribute to project formatting.
+If your document uses `\bea` and `\eea` as shortcuts for an equation environment, tift can infer the boundaries from their definitions. The equation then receives the same indentation and math spacing as a literal `equation` environment. To make definitions from another file available, see [project context](Project-Context).
 
 ## Environment aliases
 

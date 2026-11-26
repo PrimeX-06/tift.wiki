@@ -38,7 +38,7 @@ Selections preserve unselected physical lines. Transformations that redistribute
 
 ## A directory scan misses a file
 
-Check `.gitignore`, `.ignore`, and `files.exclude`. Explicit file arguments bypass directory ignores and retain configured exclusions. Supported extensions are case-insensitive `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.bst`, `.dtx`, and `.ins`. Symlinks are skipped during recursive scans and rejected explicitly.
+Check `.gitignore`, `.ignore`, and `files.exclude`. Explicit file arguments bypass directory ignores and retain configured exclusions. Extension matching is case-insensitive. Check the [file type table](Supported-Syntax#file-types) for the complete list. Symlinks are skipped during recursive scans and rejected explicitly.
 
 ## A check exits with status 1
 

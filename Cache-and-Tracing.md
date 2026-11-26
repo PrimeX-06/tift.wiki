@@ -36,13 +36,7 @@ A changed in-place file needs one actual pass on its new source before that sour
 
 ## Line ranges
 
-```sh
-tift --lines '3,7-12,!9' main.tex
-```
-
-Selections are one-based and accept singles, closed ranges, unions, and exclusions. Full-document context provides structure and alignment widths. Unselected physical lines retain their bytes. When an edit moves content across the boundary, tift keeps the original source for that edit and emits a warning. Select the whole block or paragraph to permit the transformation.
-
-For a selection derived from Git, `tift --check --changed-since HEAD` checks edited lines and new files. This mode bypasses the persistent result cache. See the [CLI reference](CLI#input-and-output-modes).
+Manual selections (`--lines`) and Git-based selections (`--changed-since`) bypass the persistent cache. To investigate a change in a selection, pass the same range to `--trace-detail`. For selection syntax and boundary behavior, see [formatting selected lines](CLI#selecting-lines).
 
 ## Timing and detailed edits
 

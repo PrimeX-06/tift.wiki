@@ -1,151 +1,72 @@
-# Formatting behavior
+# Formatting features
 
-The [README](https://github.com/PrimeX-06/tift) introduces the core features with a compact input/output example. The [complete formatting gallery](Formatting-Examples) also covers macros, conditionals, custom syntax, replacements, selected lines, and whitespace policies with their TOML settings.
+Run `tift --diff main.tex` to preview a document with its project settings. With built-in defaults, tift indents nested environments, aligns tables and equations, and keeps existing prose line breaks. The examples below use settings from `tift.toml`.
 
-## Indentation
+## Document structure
 
-Defaults use four spaces. The `document` body and preamble retain their base level; nested block environments add indentation. Item continuations receive their list context. Rules can select an environment, command, item, special block, or structural category.
+A nested environment normally adds four spaces. The `document` body stays at the base level. Inside a list, continuation lines sit one level deeper than the item, so you can see which lines belong to it.
+
+To use two spaces throughout a document, set `indent.width = 2`. To change just one environment, give it a named rule. For example, this setting narrows the indentation inside a quotation while nested lists continue to use the project width.
 
 ```toml
-[indent]
-width = 2
-preamble = true
-
 [indent.rules.quote]
-additional = true
-
-[indent.categories.loop]
 width = 2
 ```
 
-`style = "tabs"` uses tabs. `maximum` limits total indentation columns. Rule fields include `additional`, `width`, and a literal whitespace `indent`; named rules take precedence over categories.
+Structural breaks put an environment body, its closing command, and eligible captions on their own lines. Within a table, complete row terminators keep their spacing arguments. Consecutive `\cmidrule` commands share a line by default. Use `breaks.split-cmidrules = true` to give each rule a line of its own. [Indentation example](Formatting-Examples#nested-indentation-and-list-rules) · [Structural break rules](Configuration#structural-line-breaks)
 
-Literal `\foreach` loops receive one level per nested loop. Consecutive headers, braced bodies, and unbraced bodies with complete top-level semicolons have explicit scope. `syntax.foreach = false` disables this recognition.
+## Prose and comments
 
-For TikZ data lists, `arguments.foreach-lists = "expand"` puts literal records on separate lines; `"auto"` expands wide lists. The default is `"preserve"`. See [TikZ loop examples](Formatting-Examples#foreach-data-lists).
+Choose a `wrap.mode` according to how much of a paragraph you want to reflow. The column budget includes indentation.
 
-## Tables and math
+| Mode | Effect on existing prose |
+|---|---|
+| `"preserve"` (default) | Keep the author's line breaks. |
+| `"wrap"` | Fold each overlong line at the chosen width. |
+| `"stable"` | Carry overflowing words onto the next source line, keeping later breaks where possible. |
+| `"rewrap"` | Join eligible lines and wrap the paragraph afresh. |
+| `"unwrap"` | Join eligible lines into a paragraph. |
 
-Alignment is enabled for common tables, matrices, and aligned math. Complete headers remain together; only top-level cells and rows are measured. Comments, escaped separators, nested groups, protected source, and child environments retain their ownership.
+For example, `tift --diff --rewrap --wrap-width 88 main.tex` previews paragraphs reflowed to 88 columns. Inline formulas stay together. A reference such as `Section \ref{sec:intro}` and a quantity such as `250 ms` stay together when they fit. An indivisible expression can exceed the width.
 
-```toml
-[alignment]
-width = "display"
-spaces-before = 1
-spaces-after = 1
-multicolumn = true
-
-[alignment.rules.'tabular*']
-enabled = true
-
-[alignment.rules.matrix]
-enabled = false
-```
-
-`width = "display"` measures Unicode display columns by default. Default `justification = "columns"` follows recognized table specifications and accounts for logical `\multicolumn` spans. Rules also support uniform left/center/right justification, short rows, excluded measurements, custom delimiter and row regexes, and row-terminator alignment. See [table column alignment](Table-Alignment) for specifications and spans, and [formula formatting](Math-Formatting) for source spacing and display breaks.
-
-For a custom `tikzcd` separator:
-
-```toml
-[alignment.rules.tikzcd]
-delimiter = '\\&'
-```
-
-Match the separator used by the document's `ampersand replacement` setting. An explicit `alignment.environments` array replaces the built-in selection. Named rules can select custom environments or disable defaults. Same-source redefinitions conservatively preserve custom alignment until explicitly selected.
-
-## Structural boundaries
-
-Ordinary environments place their body and closing token on source lines. Top-level `\\` and `\tabularnewline` row terminators include their star and spacing modifiers. Known block environments start a line; box environments such as `tabular` do so inside floats. Eligible following captions start a line at the environment's level.
-
-```toml
-[breaks.rules.quote]
-body = "preserve"
-end = "preserve"
-
-[breaks.categories.table-rule]
-begin = "preserve"
-after = "preserve"
-```
-
-Set `[breaks] enabled = false` to preserve structural boundaries globally. Name and category rules replace their selected boundary defaults; unspecified values in an explicit rule use `"preserve"`. Math fragments, command parameters, alignment cells, and unknown or locally redefined environments retain conservative external adjacency.
-
-By default, consecutive same-row `\cmidrule` commands stay together. Set `breaks.split-cmidrules = true` to put each rule on its own line.
-
-Complete table rules such as `\hline`, `\cmidrule`, and `\specialrule` inherit their environment's row policy. Tight inserted boundaries use empty `%` comments when needed to preserve TeX spacing. Grouped row content such as `\substack` retains its own line layout.
-
-## Prose and sentences
-
-```toml
-[wrap]
-mode = "wrap"
-columns = 88
-
-[comments]
-wrap = true
-
-[sentences]
-enabled = true
-preserve-line-breaks = true
-```
-
-`"preserve"` keeps prose line breaks; `"wrap"` keeps existing boundaries and folds overlong lines; `"unwrap"` joins eligible prose; `"rewrap"` joins old prose lines and wraps each paragraph to the configured width. Width includes indentation. Inline math, literal spans, and unsupported argument content remain atomic. Long atomic contents can exceed the width.
-
-```sh
-tift --rewrap --wrap-width 88 main.tex
-```
-
-Sentence splitting retains old breaks within each sentence by default. Setting `preserve-line-breaks = false` permits joining during sentence-only layout; an active wrapping stage retains the boundaries it receives. `wrap.stage` and `sentences.stage` control stage order.
-
-`comments.wrap = true` wraps long standalone and trailing comments with retained markers and indentation. `prose-commands` permits custom commands at prose starts. `text-commands` controls ordinary-text parameter selection; `[]` disables it. `break-chars = ['-']` permits tight width-triggered punctuation breaks with spacing-preserving comments.
-
-When wrapping prose, tift keeps a reference with its name when both fit on a line, including `Section \ref{sec:intro}`, `Eq. \eqref{eq:main}`, and `page \pageref{app:data}`. Comment wrapping preserves arara directives.
+Enable `sentences.enabled` to start sentences on separate source lines. Enable `comments.wrap` to include ordinary comments in prose wrapping. Comment markers and list indentation follow the wrapped text, and arara directives keep their lines. [Prose and comment example](Formatting-Examples#text-wrapping-comments-and-sentences)
 
 ## Command arguments
 
-Known key-setting commands such as `\pgfkeys`, `\pgfqkeys`, `\tikzset`, and `\pgfplotsset` can expand at top-level commas. Nested groups, math, escaped separators, comments and verbatim-like data do not become key boundaries. For PGF keys, `.code`, `.style`, `.append code` and `.prepend code` handler bodies remain delayed code while the surrounding key list can be laid out. Automatic mode preserves existing fitting layout and needs an active width constraint. An active prose wrap supplies its width as fallback.
+Long option lists can break at outer commas. For example, tift can put the width and height options of `\includegraphics` on separate lines while keeping the filename together. Commas in a braced value and the body of a PGF `/.code` handler stay inside their original key.
 
 ```toml
 [arguments]
 mode = "auto"
-columns = 88
-split-equals = true
-
-[arguments.rules.includegraphics]
-optional-argument = 0
-columns = 60
+columns = 72
 ```
 
-Explicit `mode = "expand"` requests multiline layout; `"preserve"` keeps the selected argument. Brace `argument` and bracket `optional-argument` indices start at zero. Nested selected commands are formatted from the inside out. Groups, escaped separators, math, literal data, and filename content retain their boundaries.
+With these settings, fitting lists stay compact and overlong eligible lists expand. Use `"expand"` for explicit multiline layout or `"preserve"` to retain the layout of a selected argument. Already multiline lists can align their `=` signs. For custom commands, select the brace or bracket argument by its zero-based index. [Key/value and image examples](Formatting-Examples#nested-keyvalue-and-image-options) · [Argument settings](Configuration#command-argument-layout)
 
-`arguments.align-equals = true` aligns assignment operators in selected multiline lists by default. Each command can override this setting. See the [key/value example](Formatting-Examples#aligning-keyvalue-assignments).
+## Tables and mathematics
 
-## BibTeX
+Table rows align at outer cell separators. By default, `{lcr}` gives the three source columns left, center and right justification. Wide Unicode characters count by display width, and a `\multicolumn` cell occupies its declared span. [Tables and column specifications](Table-Alignment)
 
-Default bibliography formatting preserves entry-type and field-name case and aligns assignments. `[bibtex] name-case = "lower"` or `"upper"` selects uniform name case. Entry order, field order, citation keys, value delimiters, and concatenation order are preserved. Ordinary field text uses the configured space-collapsing behavior. `@string`, `@preamble`, and comment entries have dedicated handling. [BibTeX and BibLaTeX](BibTeX) covers delimiter choices, field ordering, and optional sorting by key, author, year, or custom criteria.
+Formula layout spaces operators and attaches scripts, so `$x ^ 2+y$` becomes `$x^2 + y$`. Long single-formula displays can break before suitable operators. In multi-equation environments, alignment also lines up the left- and right-hand sides of successive rows. [Mathematics](Math-Formatting)
 
-```sh
-tift --diff references.bib
-tift references.bib
-```
+## Graphics and trees
 
-Inline verbatim text such as `\verb|a  b|` keeps its spaces inside a bibliography field. TeX project declaration scanning is skipped for `.bib` inputs. A field selected by a formatting skip directive preserves its complete entry.
+| Source | Default behavior | Optional layout |
+|---|---|---|
+| TikZ paths and `\foreach` | Separate complete paths at their outer semicolons and indent each nested loop. | Set `arguments.foreach-lists = "expand"` for one literal record per line. |
+| PGFPlots tables | Align literal whitespace-separated data in an inline `\addplot table`. | Set `breaks.pgfplots-tables = false` to keep the authored rows. |
+| Forest and qtree | Preserve authored tree line breaks. | Set `trees.mode = "expand"` to put child subtrees on indented lines. |
 
-## Whitespace and replacements
+[Graphics and tree examples](Formatting-Examples#graphics-and-trees)
 
-Trailing whitespace is removed outside protection. Blank-line runs default to at most two lines. The formatter retains the BOM and the source line-ending style and completes the last editable line with a newline.
+## Bibliographies and package sources
 
-```toml
-[whitespace]
-blank-lines = 1
+In a `.bib` file, tift aligns field assignments and keeps the author's field names, citation keys and record order. Choose sorting or data cleanup explicitly when you want to change the records. Classic `.bst` styles have their own layout for top-level commands and function bodies. [BibTeX and BibLaTeX](BibTeX)
 
-[output]
-line-ending = "lf"
-final-newline = "always"
+For pseudocode and package sources, tift recognizes algorithm blocks, expl3 regions and docstrip guards. Documentation in a `.dtx` file can follow the project's prose wrapping while retaining its `%` margin. [Algorithms and package code](Code-Formatting)
 
-[[replacements]]
-find = "colour"
-replace = "color"
-scope = "unprotected"
-```
+## Whitespace and protection
 
-Replacements support literal and bounded regex matching, before/after stages, ordered application, and match limits. `scope = "all"` allows changes inside protected content. See [Configuration](Configuration) for every field.
+The defaults remove trailing whitespace outside protected regions, allow up to two consecutive blank lines, and add a final newline to editable nonempty text. Use `output.line-ending` to choose LF or CRLF. [Whitespace and output settings](Configuration#whitespace-and-output)
+
+Use `% tift: off` and `% tift: on` around a block whose spacing matters. Standard verbatim regions already preserve literal content. Project-specific spelling changes can use ordered `[[replacements]]` rules. Their default scope covers unprotected source. [Formatting controls](Supported-Syntax#formatting-controls) · [Replacement examples](Formatting-Examples#literal-and-regex-replacements)

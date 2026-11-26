@@ -1,84 +1,49 @@
 # Getting started
 
-## Requirements
+## Install tift
 
-A platform archive from [GitHub Releases](https://github.com/PrimeX-06/tift/releases) contains a ready-to-run executable. Cargo installation and source builds use Rust 1.99.1 or later with native build tools. On Windows, install the Visual Studio C++ Build Tools and Windows SDK. On macOS, install Xcode Command Line Tools. On Linux, install your distribution's C/C++ compiler and linker packages. TeX and Perl are optional for formatting source; a TeX distribution is useful for checking rendered documents.
+Choose the archive for your platform from [GitHub Releases](https://github.com/PrimeX-06/tift/releases). Windows and Linux archives target x86_64. On macOS, choose Apple Silicon or Intel. Extract the executable and add its directory to `PATH`. The release's `SHA256SUMS` file lists the archive checksums.
 
-## Installation
+If you have Rust 1.99.1 or later and native build tools, you can install from crates.io.
 
 ```sh
 cargo install tift --locked --registry crates-io
-tift --version
 ```
 
-Cargo installs the latest published version. Check the installed version with `tift --version`. Installed commands usually live in `~/.cargo/bin` or `%USERPROFILE%\.cargo\bin`; ensure this directory is on `PATH`.
+Cargo normally installs commands in `~/.cargo/bin` or `%USERPROFILE%\.cargo\bin`. Open a terminal and run `tift --version` to confirm the installation. To build a specific tag or a local checkout, see [building from source](Development).
 
-For a platform binary, choose the Windows x86_64 ZIP, Linux x86_64 tar archive, or the matching macOS Apple Silicon/Intel tar archive. Extract it and add the executable's directory to `PATH`. `SHA256SUMS` lists the archive checksums.
+## Preview and apply formatting
 
-To install from the release source:
-
-```sh
-cargo +1.99.1 install --git https://github.com/PrimeX-06/tift.git --tag v0.2.1 --locked tift
-```
-
-For a local checkout:
-
-```sh
-git clone --branch v0.2.1 https://github.com/PrimeX-06/tift.git
-cd tift
-cargo install --path . --locked
-```
-
-The checkout selects Rust 1.99.1 through `rust-toolchain.toml`, including rustfmt and clippy. Rustup downloads missing components. To build a local executable:
-
-```sh
-cargo build --release --locked
-./target/release/tift --help
-```
-
-Windows uses `target\release\tift.exe`.
-
-## First format
-
-Preview, apply, then check:
+From the directory containing your paper, preview the changes first.
 
 ```sh
 tift --diff main.tex
+```
+
+A diff shows which lines would change. To apply those changes and keep the original as `main.tex.bak`, then verify the result, run these commands in order.
+
+```sh
 tift --backup main.tex
 tift --check main.tex
 ```
 
-`--diff` returns 1 when changes are found. `--backup` keeps the original as `main.tex.bak`. A successful check returns 0.
+A clean check exits with status 0. A formatting difference gives `--diff` and `--check` status 1. To inspect a bibliography, substitute `references.bib`. To check a whole project, run `tift --check .`. [Command-line options](CLI)
 
-To format a project recursively, run `tift .` or `tift chapters/`. Directory scans respect ignore files and configured exclusions. Explicit filenames retain configured exclusions and bypass directory ignore rules. Symlinks are skipped during scans and rejected as explicit inputs.
+## Set your project style
 
-## Project configuration
-
-Create `tift.toml` beside the main source:
+Built-in defaults use four spaces per indentation level and keep existing prose breaks. For two-space indentation and paragraphs reflowed to 88 columns, save this as `tift.toml` beside `main.tex`.
 
 ```toml
 [indent]
-width = 4
+width = 2
 
 [wrap]
-mode = "preserve"
-
-[files]
-exclude = ["generated/", "vendor/"]
+mode = "rewrap"
+columns = 88
 ```
 
-Inspect effective settings with `tift --show-config main.tex`. Defaults preserve prose lines and use an 80-column budget for displayed formulas. To wrap long prose lines, use `--wrap --wrap-width 88`; to join old prose lines and wrap the paragraph, use `--rewrap --wrap-width 88`.
+Run `tift --show-config main.tex` to inspect the effective settings, then `tift --diff main.tex` to preview the result. [Configuration setup](Configuration-Guide) · [Formatting examples](Formatting-Examples)
 
-For chapters using custom project commands, add `% !TEX root = ../main.tex` to select the root declaration context. File formatting retains the input/include commands.
+## Update an installation
 
-See [configuration setup](Configuration-Guide) for personal settings, inheritance, and per-file overrides.
-
-## Updating
-
-```sh
-cargo install tift --locked --registry crates-io --force
-```
-
-For Git or local-checkout installations, select the desired release tag and repeat the installation command with `--force`. Check [releases](https://github.com/PrimeX-06/tift/releases) before updating shared project tooling.
-
-Continue with the [command-line reference](CLI), [configuration reference](Configuration), or [formatting examples](Formatting).
+For a downloaded executable, replace it with the archive for the desired release. For a Cargo installation, run `cargo install tift --locked --registry crates-io --force`. Check the result with `tift --version`.

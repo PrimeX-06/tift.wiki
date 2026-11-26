@@ -1,10 +1,16 @@
 # Configuration reference
 
-Start with the [configuration setup guide](Configuration-Guide) for the `tift.toml` filename, project and personal locations, TOML syntax, a complete project example, inheritance, overrides, and configuration inspection.
+Find the setting for the part of the source you want to change. Field names use kebab case. Run `tift --dump-config` to print the built-in settings as TOML, or `tift --show-config main.tex` to see the values used for a particular file. [Configuration setup](Configuration-Guide)
 
-Configuration files are UTF-8 TOML. Field names use kebab case. Unspecified values inherit built-in defaults. Generate an editable default file with `tift --dump-config > tift.toml`; [annotated configuration](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml) contains a shorter practical example.
-
-Settings are grouped by responsibility: layout (`indent`, `whitespace`, `breaks`, `wrap`, `sentences`, `arguments`, `alignment`, `math`, `trees`, `code`); source recognition (`syntax`, `protect`); bibliography (`bibtex`); project selection (`files`, `overrides`, `extend`); runtime (`cache`); text edits (`replacements`, `replacement-only`). Package-derived environment lists are omitted from generated TOML and stay dynamic. An explicit list replaces the built-in and package-provided entries.
+| Task | Settings |
+|---|---|
+| Format document text | [Indentation](#indentation) · [Prose and sentences](#prose-and-sentences) · [Comments](#comments) |
+| Format commands and environments | [Command arguments](#command-argument-layout) · [Structural line breaks](#structural-line-breaks) |
+| Format technical material | [Table alignment](#alignment) · [Formulas](#formula-layout) · [TikZ paths and loops](#tikz-paths-and-loops) · [Trees](#tree-source-layout) |
+| Format bibliographies or package sources | [BibTeX and BibLaTeX](#bibtex-and-biblatex) · [Code and docstrip](#code-and-docstrip-layout) |
+| Describe custom syntax and literal content | [Syntax and protection](#syntax-and-protection) · [Project declarations](#project-declaration-context) |
+| Change file output | [Whitespace and line endings](#whitespace-and-output) · [Replacements](#replacements) |
+| Choose project files and settings | [File selection and inheritance](#file-selection-and-inheritance) · [Cache settings](#cache-settings) |
 
 ## Indentation
 
@@ -200,9 +206,13 @@ Tight generated boundaries use `%` to preserve TeX token spacing. Empty comments
 
 `breaks.enabled` defaults to `true`. Ordinary environments use `body = "line"`, `end = "line"`, and `row = "line"`. Their default begin placement follows structure: known block environments start a source line, and box environments such as `tabular` and `minipage` start a line inside block containers such as `table` and `figure`. Math fragments, command arguments, alignment cells, unknown environments, and locally redefined environments keep their external adjacency. Eligible following captions start a source line; other `after` boundaries are preserved. `row` applies after complete top-level `\\` and `\tabularnewline` terminators, including their star and `[spacing]` modifiers. Brace groups retain their internal row layout, while nested explicit environments use their own row rule. The `document` environment preserves rows by default, as does text outside environments. Loops and table rules use the defaults described below; other structural categories have no built-in boundary changes. Rules live in `breaks.categories.<category>` and `breaks.rules.<name>`. A name rule takes precedence over its category; an explicit category rule takes precedence over built-in defaults. Each selected rule supplies its own boundary values, with unspecified values set to `"preserve"`.
 
+### Floats and captions
+
 The complete `\caption{Title}` before a `tabular` inside a float gets a plain source line break. Bare control words also permit a plain break because TeX discards their following whitespace. Tight text or an unknown argument-bearing command gets `%` before the new line to preserve spacing. Caption signatures identify the exact argument endpoint, and literal redefinitions in declarations or wrapper bodies disable that paragraph assumption. Explicit `begin = "preserve"`, `begin = "line"`, and `begin = "comment-line"` override automatic placement. See [environment placement examples](Formatting).
 
 Eligible environment endings followed by an exact `\caption`, `\captionof`, or `\subcaption` command, including starred forms, put the caption at the ending environment's indentation level. The rule uses the same structural eligibility as automatic begin placement. Locally redefined or explicitly configured caption commands use an empty comment at tight boundaries to retain spacing. Explicit environment name or category rules control `after` placement and take precedence over this default. See [environment endings and captions](Formatting).
+
+### Loop boundaries
 
 Recognized loops default to `begin = "line"`, `body = "line"`, `end = "line"`, and `after = "line"`, with `row = "preserve"`. Tight inserted boundaries use empty comments to preserve TeX whitespace. A loop body's first top-level semicolon closes an unbraced loop; braces and consecutive nested loops use their parsed scope. To retain loop boundaries and choose a smaller indentation unit:
 
@@ -218,6 +228,8 @@ width = 2
 ```
 
 `breaks.rules.foreach` and `indent.rules.foreach` override their category settings. `syntax.foreach = false` disables dedicated loop recognition while general formatting remains active.
+
+### Table rows and rules
 
 Row boundaries run before indentation and independently of column alignment. To retain compact matrix rows while still splitting the header and closing token:
 
@@ -246,6 +258,8 @@ after = "line"
 
 Named command settings take precedence over the category. An environment's `row = "preserve"` preserves automatic table-rule boundaries when no explicit table-rule boundary setting applies; a named or `table-rule` category rule can override that default. Global `breaks.enabled = false` disables the pass; alignment remains separately configurable. Literal source, same-source redefinitions, explicit command syntax, and `filecontents` constrain automatic rule recognition. Table rules keep the containing environment's indentation level.
 
+### Boundary rules and values
+
 Set `breaks.enabled = false` to disable all structural boundary changes. `--modify-line-breaks` enables the pass when configuration has disabled it. To retain the source boundary layout for one environment:
 
 ```toml
@@ -265,6 +279,8 @@ end = "preserve"
 | `or-begin`, `or-after` | Before/after a conditional `\or` |
 
 Boundary values are `"preserve"`, `"join"`, `"line"`, `"comment-line"`, `"blank-line"`, and `"reset-blank-line"`. Comment-owned newlines and protected contents constrain edits that could change source meaning.
+
+### Environment headers
 
 Recognized environment headers include optional positioning, widths, and column specifications. For example, the default body boundary follows all of `\begin{tabularx}{\linewidth}[t]{lc}`. Ordinary `matrix` has no header arguments, so its first `{a}` or `[a,b]` remains in the body; `matrix*[r]` keeps `[r]` in the header. Existing newlines and comments inside a header are retained.
 
@@ -291,6 +307,8 @@ Under normal catcodes, the built-in boundary policy for unknown environments use
 signature = 's t! e{^_} O{default} >{\TrimSpaces} D(){none} m'
 ```
 
+### Primitives and conditionals
+
 TeX primitives receive handling specific to their operands. `\string`, `\meaning`, `\ifx`, `\ifdefined`, `\ifprimitive`, and `\let` read their token data. `\noexpand` suppresses structural recognition for a consumed control sequence; ordinary braces retain their grouping role. `\if` and `\ifcat` precisely consume two direct character operands; control-sequence operands requiring expansion receive conservative handling. `\futurelet` reads its assignment target as data, while its two lookahead tokens remain in the input for execution. Braced `\detokenize` and `\showtokens` data, and the target and parameter tokens in definition headers, retain their data role. Adjacent inline formulas such as `$a$$b$` are recognized with the current math state.
 
 Literal `\loop...\repeat` closes its final unfinished conditional. Groups and conditionals can finish in either order. Known `\iftrue`, `\iffalse`, literal `\ifnum`, `\ifdim`, `\ifodd`, and literal-integer `\ifcase` preserve every skipped branch as opaque source. Skipped branches can contain unbalanced math, groups, and environments; their nested conditional tokens are still matched. Active branches receive normal structural validation. `\unless` inverts known outcomes, including numeric comparisons. Signed decimal, octal, hexadecimal and literal character integers are recognized. Literal dimensions use TeX scaled-point conversion. Unknown numeric operands retain dynamic structural analysis. Recognized `\let` aliases use their active bindings, including local scope; assignments under unknown conditions retain unknown meanings.
@@ -300,6 +318,8 @@ For a condition whose result is unknown, branches choosing different environment
 `\csname...\endcsname` can construct known conditionals from literal names and known zero-argument macros whose replacement values contain literal characters. This handling follows definition order, grouping and global definitions. Parameterized macros, unknown commands, and replacements requiring execution remain outside that inference; their unresolved structural boundaries retain conservative error behavior. See [document classes and bibliography support](Formatting) for additional built-in signatures.
 
 `syntax.foreach = true` enables recognition of literal `\foreach` headers with variables, optional keys, and an `in` list. It supports nested braced loops, consecutive loop headers, and unbraced bodies through the first top-level semicolon. Braced `\tikz` execution bodies and the text bodies after complete explicit `\node` and `\matrix` headers admit recursive loop recognition. Options, coordinates, and path-local loops retain their layout. Node operations within a path, macro-generated headers, and ambiguous grammar receive conservative handling. A same-source declaration redefining `\foreach` or an explicit `syntax.commands.foreach` entry disables built-in loop recognition. Set `foreach = false` under `[syntax]` to disable it globally. See [loop behavior](Formatting) for examples.
+
+### Environment signatures
 
 `syntax.environment-arguments.<name>` declares the header arguments for a custom environment or overrides its built-in signature:
 
@@ -345,6 +365,8 @@ Macro-generated names, computed parameter counts, and signatures requiring TeX e
 
 `syntax.infer-list-environments = true` recognizes literal list wrappers declared with `\newenvironment`, xparse environment commands, and enumitem's `\newlist`. Wrappers can refer to other recognized wrappers. A wrapper must open a list at the outer level of its begin body and close it in its end body. Lists inside footnotes and completed nested lists do not classify the surrounding environment as a list. Comments and configured literal regions are excluded. The library analyzes the current source. The CLI uses explicit root and input context when available. For a file with neither a root marker nor a supported literal input, it also reads sibling `.tex`, `.sty`, and `.cls` list declarations, respecting directory ignore rules. This sibling fallback applies to file and named-stdin formatting. Dynamically generated definitions require explicit `syntax.list-environments` entries. Set `infer-list-environments = false` to use only configured list names.
 
+### Patterns and branch blocks
+
 `syntax.command-pattern`, `environment-pattern`, `condition-pattern`, and `item-pattern` constrain or extend structural name matching. `syntax.argument-between` defines accepted separators between command arguments. `[[syntax.special]]` declares `name`, `begin`, `end`, `middle`, `regex`, `nested`, and `verbatim` for custom delimited blocks.
 
 `middle` accepts one delimiter string or an array, using the rule's literal or regex matching. Branch markers return to the matching special block's indentation level, and their following bodies keep that block's extra indentation. Nested blocks, argument contents, math, comments, and protected regions constrain branch ownership. Empty delimiters, begin/end duplicates, and zero-width matches produce errors. Overlapping middle matches at the same position choose the longest match.
@@ -359,6 +381,8 @@ nested = true
 ```
 
 Named `breaks.rules.algorithmIf` settings reuse `else-begin` and `else-after` for these branches. `else-after` follows the complete configured middle match; a pattern covering only `\ElsIf` ends before its argument. Use a complete branch-header pattern when applying this boundary, for example `'\\ElsIf\{[^{}]*\}'` for a simple condition without nested braces.
+
+### Protected regions
 
 `protect.environments`, `protect.commands`, `protect.no-indent-blocks`, and `protect.file-contents` replace the corresponding built-in name arrays. Boolean `protect.expl3`, `dynamic-catcodes`, `macro-bodies`, and `inactive-branches` control conservative source protection. They default to enabled.
 
@@ -378,58 +402,9 @@ With dynamic catcode protection enabled, literal environment definitions in the 
 
 ## Project declaration context
 
-The CLI can read project declarations while formatting one source file. A standalone magic comment selects an explicit root:
+Use `syntax.input-ignore-extensions` to select the suffixes skipped while reading local `\input` and `\include` declarations. An explicit array replaces the default list. An empty array allows every suffix. Local class and package lookup uses its own rules.
 
-```tex
-% !TEX root = ../main.tex
-```
-
-The path is relative to the file containing the comment. Leading whitespace, case variations in `TEX root`, and single or double quotes around the path are accepted. Markers inside protected literal content are ignored. Root files can carry another root marker; the CLI follows that explicit chain. A marker referring to its own file ends the chain. An unreadable root, an empty root path, or a cycle between distinct roots is an error. Files without a marker use their own input context; the CLI does not search the workspace for a parent main file.
-
-The selected root's `\input{path}` and `\include{path}` references are followed recursively when their paths are literal or composed from known zero-argument macros. For example, `\def\chapterfile{chapters/one}` allows both `\input{\chapterfile}` and bare `\input\chapterfile`. Definitions are resolved in source order, including declarations from earlier local imports; `edef/xdef` retain frozen values, and `let` copies the current replacement. Local class and package imports are also followed through `\documentclass`, `\LoadClass`, `\LoadClassWithOptions`, `\usepackage`, `\RequirePackage`, and `\RequirePackageWithOptions`. Their declarations contribute custom command and environment signatures. A local `.cls` takes precedence over built-in adaptation for the same class name. Bare `\input path` is also supported. Omitted `.tex` extensions are accepted. Paths are tried relative to the root's directory first, then the directory containing the input command. Missing input files are skipped. Parameterized or execution-dependent path macros, uncertain bindings, TeX search-path lookup and `\import` need explicit syntax or protection settings. Input cycles and literal expansion are bounded; see [declaration analysis](Project-Context) for limits and constructed command names.
-
-`syntax.input-ignore-extensions` controls resource suffixes skipped by declaration
-imports through `input/include`. Its default is `svg`, `png`, `pdf`, `jpg`,
-`jpeg`, `gif`, `bmp`, `webp`, `tif`, `tiff`, `eps`, `ps`, `mp4`, `m4v`, `mov`,
-`avi`, `webm`, `mp3`, `wav`, `ogg`. Matching ignores ASCII case and accepts an
-optional leading dot in configured entries. The last extension is compared;
-`.pdf_tex`, `.eps_tex`, `.pstex_t`, unknown extensions and extensionless paths
-remain eligible. An explicit array replaces the defaults; `[]` disables suffix
-filtering for projects storing TeX macros in files such as `macros.pdf`. The
-setting leaves input commands in the formatted text and does not filter local
-class or package imports.
-
-Explicit `syntax.commands` and `syntax.environment-arguments` entries let
-ordinary LaTeX/xparse declarations skip redundant argument count and signature
-interpretation for the same name. Completion, scope, condition, loader binding,
-list inheritance and literal protection remain checked when needed. Configuring
-one name does not suppress other declarations in its source file.
-
-For example:
-
-```text
-project/
-├── main.tex
-├── config/set.tex
-└── chapters/chap1.tex
-```
-
-```tex
-% main.tex
-\documentclass{article}
-\input{config/set}
-\begin{document}
-\input{chapters/chap1}
-\end{document}
-```
-
-`tift --print main.tex` reads declarations in `config/set.tex` and formats the main source using that context. The printed result retains its `\input` commands. For `tift --print chapters/chap1.tex`, put `% !TEX root = ../main.tex` in the chapter to obtain the same project declarations. Standard input supports the marker with `--stdin-filename chapters/chap1.tex`, including a filename that has not yet been saved. A directory invocation such as `tift .` applies this resolution to each selected file and reuses input snapshots within the invocation.
-
-The declaration context recognizes fixed literal LaTeX environment and command definitions, supported xparse signatures, list wrappers, ordinary tcolorbox factories, and supported raw-content factories and wrappers. Environment and command declarations retain complete xparse signatures, including interleaved optional/defaulted slots, token switches, embellishments, custom delimiters, and argument processors. Named alignment settings are still needed to select an otherwise unknown custom table environment for column alignment. Explicit TOML syntax and protection settings take precedence.
-
-For a chapter included by the root, declarations are collected in input order through that chapter's first occurrence, excluding later siblings. A chapter not yet included by its explicit root receives the root's preamble context and its own declarations. Root/input contexts use the actual references, so unrelated sibling settings files do not contribute declarations. The context summarizes declarations for the target file; declaration changes at individual invocation positions and arbitrary TeX execution remain outside this analysis. Conditional, grouped, and non-document-environment inputs are skipped conservatively. Cross-file comment-factory terminator semantics currently require explicit protection configuration.
-
-Only selected formatting targets are written or printed; reading a dependency for declarations does not add it as a formatting target. TOML discovery and file overrides continue to use the target file's path. The library does not read files; CLI project context is supplied as inferred configuration. `--replacement-only` and BibTeX inputs skip declaration context.
+To use declarations from the main file when formatting a chapter, place a root comment such as `% !TEX root = ../main.tex` in the chapter. For import resolution, declaration order and custom signatures, see [project context](Project-Context).
 
 ## Comments
 
@@ -477,19 +452,7 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 | `sort-by` | `["key"]` | Successive citation-key, entry-type, or field criteria; `-` prefixes descending criteria |
 | `case-sensitive` | `false` | Case-sensitive sorting when enabled |
 
-Assignment normalization is enabled by default; set `normalize = false` to use uniform assignment spacing. Entry types and regular field names preserve source case by default. `name-case = "lower"` or `"upper"` selects uniform case independently of assignment layout. Field ordering and entry sorting can be configured independently and default to preserving authored order. Citation keys, macro references, value expressions, raw fields, and protected spans retain their data. Definitions and outside comments form sorting boundaries; linked bibliography entries retain their source-relative precedence. See [BibTeX and BibLaTeX](BibTeX) for complete examples and comparison rules.
-
-Data cleanup is selected under `[bibtex.cleanup]`. Its `enabled` switch and each operation default to `false`; `max-authors` is unset. Select the operations the project needs:
-
-```toml
-[bibtex.cleanup]
-enabled = true
-months = true
-remove-duplicate-fields = true
-remove-empty-fields = true
-```
-
-Other operations are `sentence-case-titles`, `merge-duplicate-entries`, `normalize-urls`, `escape-special-characters`, `generate-missing-keys`, and a positive `max-authors` limit. Cleanup preserves conflicting values and existing citation keys. Its [complete option reference](BibTeX#optional-data-cleanup) describes merge boundaries, literal values and conservative diagnostics.
+For optional metadata edits, enable `bibtex.cleanup.enabled` and choose individual operations. The [cleanup reference](BibTeX#optional-data-cleanup) lists all switches, the author limit, and the handling of duplicate records.
 
 ## Code and docstrip layout
 
@@ -530,81 +493,13 @@ Set `[math] enabled = false` to retain formula-internal spacing and line breaks.
 
 Array replacement applies to exclusions, override arrays, command lists, abbreviations, and other array fields. Inherited file patterns retain the directory of the file declaring the array. Patterns outside that directory have no match; the global configuration still applies to explicitly selected inputs there.
 
-The CLI starts at each input file's directory and searches upward for the nearest project `tift.toml`, stopping at a Git root or filesystem root. Put `tift.toml` beside the project's main source to share settings with files in subdirectories. A nearer subdirectory configuration takes over for files beneath it; use `extend` when it should inherit the parent configuration.
+The nearest `tift.toml` supplies project settings. Use `extend` for shared defaults and `[[overrides]]` for path-specific changes. To see which settings matched a file, run `tift --show-config path/to/paper.tex`. [Discovery, precedence and worked examples](Configuration-Guide)
 
-When no project configuration is found, the CLI uses a personal configuration. A nonempty `TIFT_CONFIG_HOME` selects `TIFT_CONFIG_HOME/tift.toml`. Otherwise, the platform paths are:
+## Cache settings
 
-| Platform | Personal configuration path |
-|---|---|
-| Windows | `%APPDATA%/tift/tift.toml`; falls back to `%USERPROFILE%/AppData/Roaming/tift/tift.toml` when `APPDATA` is unavailable |
-| Linux and other Unix | `$XDG_CONFIG_HOME/tift/tift.toml` when set; otherwise `$HOME/.config/tift/tift.toml` |
-| macOS | `$XDG_CONFIG_HOME/tift/tift.toml` when set; otherwise `$HOME/Library/Application Support/tift/tift.toml` |
+| Field | Default | Behavior |
+|---|---|---|
+| `cache.enabled` | `true` | Reuse eligible results across CLI runs. |
+| `cache.directory` | Platform cache directory | Resolve a relative directory from the file declaring it. |
 
-An empty `TIFT_CONFIG_HOME` disables personal discovery. `--config path/to/custom.toml` selects that file; `--no-config` uses built-in defaults and command-line settings. Project configuration and these two options bypass the personal fallback. The selected project configuration can use `extend` to explicitly import a personal or shared configuration. Personal configuration is useful for general formatting defaults; its exclusion and override patterns still address descendants of the directory declaring them.
-
-Settings apply in this order, with later values taking precedence:
-
-1. Built-in defaults.
-2. The selected configuration's `extend` chain, from the oldest ancestor to the nearest base.
-3. The selected configuration's own fields.
-4. Matching `[[overrides]]` entries, in declaration order.
-5. Command-line options.
-
-For example, this project configuration keeps prose line breaks and applies a 100-column budget to selected command arguments:
-
-```toml
-[indent]
-width = 4
-
-[wrap]
-mode = "preserve"
-
-[arguments]
-mode = "auto"
-columns = 100
-```
-
-Save it as `tift.toml` in the project directory, then use `tift --diff .` to inspect changes or `tift .` to format the selected files. The same TOML fields are accepted in a personal configuration.
-
-`tift --show-config path/to/paper.tex` prints merged TOML with configuration sources, matching override count, and exclusion status. Virtual paths and `--stdin-filename` are accepted. This view does not read the source; root comments, input declarations, and sibling list inference are applied during actual formatting. `--trace` writes per-file stage changes, byte counts, and durations to stderr. See the README for output paths, backups, completion generation, and exit codes.
-
-`[cache]` controls the CLI's persistent formatting-result files and defaults to
-`enabled = true`. Set `enabled = false` or pass `--no-cache` to disable reading and
-writing these files. Internal configuration, source-analysis, project-declaration,
-indentation-prefix and compiled-syntax reuse stays enabled in either mode.
-Persistent result files are managed by the CLI; direct library formatting calls
-use their normal in-memory analysis.
-
-```toml
-[cache]
-enabled = true
-directory = ".tift-cache"
-```
-
-`directory` is optional. A configuration path is resolved relative to the file
-that declares it, including inherited configurations and overrides.
-`--cache-dir PATH` takes precedence and resolves a relative path from the CLI's
-working directory. `TIFT_CACHE_HOME` selects the default cache directory; an empty
-value disables default-directory selection. Explicit configuration and CLI paths
-still take precedence. Platform defaults are `%LOCALAPPDATA%/tift/cache` on Windows,
-`~/Library/Caches/tift` on macOS, and `$XDG_CACHE_HOME/tift` or `~/.cache/tift` on Linux.
-
-JSON files under `<cache directory>/v2/` group inputs by source directory. Each
-input retains its most recent actual input-to-output formatting result. A group
-is read once per invocation and written once if its entries changed. The cache
-key covers the exact source bytes, effective
-configuration, file kind and executable content hash. Each CLI run prepares the
-current project declaration context before lookup, so dependency and declaration
-changes take effect. A hit reuses the formatting result and diagnostics. Changed
-input, settings or program content require formatting again.
-
-`--trace`, `--trace-detail` and `--lines` run the formatter directly. Failed results
-are left out of the cache; corrupt records and unavailable or unwritable storage
-fall back to formatting. Ordinary summaries include hit and miss counts;
-`--quiet` and `--print` retain their existing stderr behavior.
-
-The cache stores observed input-to-output results. When an in-place write changes
-the source, the new bytes need one actual formatting pass before they can be
-reused. This preserves configured replacements that intentionally change their
-input on successive runs. See [ranges and tracing](Cache-and-Tracing) for line
-selections and the detailed tracing interface.
+`--cache-dir` resolves relative paths from the working directory. Use `--no-cache` to bypass persistent storage for one run. [Storage locations and tracing](Cache-and-Tracing)

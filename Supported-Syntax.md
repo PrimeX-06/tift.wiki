@@ -1,6 +1,6 @@
 # Supported syntax and protection
 
-tift recognizes structural TeX/LaTeX syntax and supported literal declarations. Built-in signatures keep complete package headers together and identify body ownership. Explicit syntax settings and custom declarations have priority.
+Look up the file extension first, then the package or environment. A recognized header keeps its options, dimensions and other arguments attached to the opening command. The body can then use prose, math, table or literal formatting as appropriate. Use [formatting controls](#formatting-controls) to preserve a particular block.
 
 ## File types
 
@@ -42,11 +42,7 @@ Definition and style files receive package source handling, including internal `
 
 Coverage applies to documented literal forms. Package loading context, local redefinitions, explicit rules, and protection constrain the selected behavior. The [source registries](https://github.com/PrimeX-06/tift/tree/main/src/packages) list recognized package commands and environments.
 
-csquotes display environments keep their metadata separate from the quoted body. For example, `displaycquote` reads optional prenote and postnote slots, a citation key, and optional punctuation before the body; foreign-language variants read the language first. Inline commands such as `\textquote`, `\foreigntextquote` and `\textcquote` use their package-specific argument counts so the following prose is not absorbed into the quotation.
-
-Xy-pic’s `\xymatrix` keeps its spacing switches and matrix body together. Alignment markers inside the matrix belong to that matrix even when it appears in an outer table or display.
-
-Static column specifications cover 54 table and array environments. Tabularray supports ordered row/column/cell overrides, selectors, and span-aware measurement. See [table column alignment](Table-Alignment) for recognized grammar and fallback behavior. TikZ fragments with a `.tikz` extension use the normal TeX formatting pipeline.
+For example, `displaycquote` keeps its notes, citation key and punctuation in the opening header. The quotation body can then use ordinary paragraph wrapping. In an Xy-pic `\xymatrix`, alignment marks stay inside the matrix even when it appears in an outer table. [Quotation example](Formatting-Examples#csquotes-quotation-headers) · [Table specifications and spans](Table-Alignment)
 
 ## Typography and positioned text
 
@@ -55,6 +51,8 @@ Static column specifications cover 54 table and array environments. Tabularray s
 `cancel`, `nicefrac` and `sfrac` follow their surrounding text or math mode. Mathematical contents receive operator spacing, while prose punctuation retains its authored spelling. `mathlarger`, `mathsmaller` and `cancelto` have mathematical arguments. Nested explicit formulas remain formattable inside cell, epigraph and note text.
 
 `dinglist`, `dingautolist`, `Pilist`, `Piautolist` and `epigraphs` receive list indentation. `afterpage` code, page box definitions, underline settings and footnote hooks retain delayed contents. Manyfoot setup commands have fixed signatures; generated footnote stream names can use explicit `syntax.commands` rules.
+
+### CJK fonts and annotations
 
 CJK font declarations retain leading and trailing font options. Pinyin, Chinese numeral, and CJK font commands keep their settings together while their text arguments remain available for formatting. CJK, CJK*, and pinyinscope environments retain their headers, and xeCJKfntef/CJKfntef annotations preserve nested prose and formulas.
 
@@ -93,6 +91,8 @@ The `fancyvrb-ex` environments `Example`, `CenterExample`, `SideBySideExample`, 
 Local environment definitions that activate `\obeyspaces`, `\obeylines`, or supported category-code changes protect their affected invocations. Definitions inside expl3 regions participate in the same source-order and scope rules. Redefinitions can restore ordinary formatting; definitions in inactive or literal content do not change later calls.
 
 Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Inside `filecontents` and `filecontents*`, a recognized extension selects the corresponding formatter, including `.tex`, `.sty`, `.bib`, and `.bst`. Unsupported extensions and unresolved filename macros keep their original contents.
+
+### Embedded music
 
 LilyPond environments and the `\lily` / `\lilypond` recording commands retain their embedded music source. A fixed-signature local wrapper can inherit this protection when source analysis proves that every parameter occurrence stays inside an established recording argument. Parameters passed to delayed TeX hooks retain normal TeX syntax, including formattable mathematics.
 

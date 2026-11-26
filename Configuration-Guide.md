@@ -1,53 +1,18 @@
 # Configuration setup
 
-Create and maintain project or personal `tift.toml` settings. The [configuration reference](Configuration) lists all available fields and their defaults.
+## Create a project configuration
 
-- [Configuration file name and location](#configuration-file-name-and-location)
-- [Configuration discovery and explicit files](#configuration-discovery-and-explicit-files)
-- [Personal configuration locations](#personal-configuration-locations)
-- [TOML syntax and writing rules](#toml-syntax-and-writing-rules)
-- [A practical project configuration](#a-practical-project-configuration)
-- [Inheritance and per-file overrides](#inheritance-and-per-file-overrides)
-- [Priority and file-pattern rules](#priority-and-file-pattern-rules)
-- [Inspect and validate settings](#inspect-and-validate-settings)
-- [Configuration in VS Code](#configuration-in-vs-code)
-
-## Configuration file name and location
-
-The automatically discovered filename is **`tift.toml`**. Save it as a UTF-8 text file in your LaTeX project, usually beside `main.tex`. Configuration is optional; missing settings use built-in defaults.
-
-```text
-paper/
-├── .git/
-├── tift.toml
-├── main.tex
-├── chapters/
-│   ├── introduction.tex
-│   └── results.tex
-├── slides/
-│   └── talk.tex
-└── figures/
-```
-
-In this layout, formatting `main.tex`, `chapters/introduction.tex`, or `slides/talk.tex` selects `paper/tift.toml`. Run the following from `paper/`:
-
-```sh
-tift --show-config main.tex
-tift --diff chapters/introduction.tex
-tift .
-```
-
-You can start with a short file:
+Save a UTF-8 file named `tift.toml` beside your main document. Include only the settings you want to change. For example, this project uses two-space indentation and excludes generated sources.
 
 ```toml
 [indent]
-width = 4
+width = 2
 
-[wrap]
-mode = "preserve"
+[files]
+exclude = ["generated/", "vendor/"]
 ```
 
-Or copy the repository's [annotated example](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml) to your project as `tift.toml`, then enable the settings you need. That example demonstrates optional rules as well as basic defaults.
+Run `tift --show-config chapters/introduction.tex` to see which configuration applies to a chapter. To start from a longer example, use the [annotated project configuration](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml).
 
 ## Configuration discovery and explicit files
 
@@ -113,41 +78,7 @@ Double-quoted strings interpret TOML escapes. Forward slashes also work in Windo
 
 Unknown fields, wrong types, invalid enum values or patterns, and inheritance cycles produce errors. Every override is validated, including entries that do not match the current input.
 
-## A practical project configuration
 
-This configuration keeps prose boundaries, uses four-space indentation and Unicode display-width alignment, and excludes generated sources:
-
-```toml
-[indent]
-style = "spaces"
-width = 4
-preamble = false
-
-[alignment]
-enabled = true
-width = "display"
-spaces-before = 1
-spaces-after = 1
-
-[wrap]
-mode = "preserve"
-columns = 88
-
-[whitespace]
-remove-trailing = true
-blank-lines = 2
-
-[output]
-line-ending = "preserve"
-final-newline = "always"
-
-[files]
-exclude = ["generated/", "vendor/", "*.generated.tex"]
-```
-
-Change `wrap.mode` to `"wrap"` to fold overlong prose at 88 columns, or `"unwrap"` to join eligible prose lines. `wrap.columns` alone preserves the selected mode. Active wrapping also supplies its width to command-argument layout, including [image options](Formatting-Examples#nested-keyvalue-and-image-options).
-
-Full field defaults, named/category rules, custom signatures, regex options, and source-protection settings are listed in the [configuration reference](Configuration).
 
 ## Inheritance and per-file overrides
 
@@ -247,16 +178,4 @@ The command writes TOML to stdout and does not read the current project configur
 
 ## Configuration in VS Code
 
-LaTeX Workshop's temporary formatting file is in the document directory, so ordinary `tift.toml` discovery follows the same project hierarchy. Filename-specific overrides see the adapter's temporary name. The stdin API with `--stdin-filename` can retain the actual document path for integrations that support it.
-
-To select a fixed configuration through the LaTeX Workshop adapter, set its argument array to:
-
-```json
-[
-    "--print",
-    "--config", "C:/Projects/paper/tift.toml",
-    "%TMPFILE%"
-]
-```
-
-See the [VS Code guide](https://github.com/PrimeX-06/tift/wiki/VS-Code) for the complete settings object and executable setup.
+LaTeX Workshop creates its formatting file in the document directory. Project settings apply there, while path-specific overrides see the temporary filename. For workspace JSON and an explicit `--config` path, see [VS Code project formatting rules](VS-Code#project-formatting-rules).

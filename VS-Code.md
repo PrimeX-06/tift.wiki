@@ -4,16 +4,9 @@ Use tift through LaTeX Workshop's configurable `latexindent` adapter. The adapte
 
 ## Install and select the executable
 
-Install tift with Rust 1.99.1 or later:
+Install tift and the LaTeX Workshop extension. Open your project folder in VS Code and run `tift --version` in its integrated terminal. Restart VS Code after changing `PATH` so the extension can find the executable. [Install tift](Getting-Started) · [Install LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
 
-```sh
-cargo install tift --version 0.2.1 --locked --registry crates-io
-tift --version
-```
-
-Install [LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop) in VS Code. Open your LaTeX project folder and verify `tift --version` in VS Code's integrated terminal. Restart VS Code after changing `PATH`, so the extension receives the updated environment.
-
-Cargo normally installs tift under `~/.cargo/bin` or `%USERPROFILE%\.cargo\bin`. Use an absolute path if VS Code cannot find it. In PowerShell, `(Get-Command tift).Source` prints the installed executable path. JSON paths accept forward slashes; a generic Windows example is `"C:/Tools/tift/tift.exe"`.
+If the extension needs an absolute path on Windows, run `(Get-Command tift).Source` in PowerShell. Use forward slashes in the JSON path, for example `"C:/Tools/tift/tift.exe"`.
 
 ## Workspace settings
 
@@ -57,41 +50,9 @@ For manual formatting, set `editor.formatOnSave` to `false`. Formatting updates 
 
 ## Project formatting rules
 
-Place `tift.toml` beside the main source:
+Place `tift.toml` beside the main document to share a style between the editor and CLI. LaTeX Workshop creates its temporary file in the document directory, so normal configuration discovery starts there. Filename-specific overrides see the temporary name. [Project configuration](Configuration-Guide)
 
-```toml
-[indent]
-width = 4
-
-[wrap]
-mode = "preserve"
-columns = 88
-
-[output]
-line-ending = "preserve"
-final-newline = "preserve"
-```
-
-Use `mode = "wrap"` to wrap overlong prose while keeping existing line boundaries, or `mode = "rewrap"` to join old prose lines and wrap whole paragraphs. The same configuration applies to CLI runs and editor formatting. The adapter's temporary file is in the document directory, so ordinary project discovery follows that directory. Filename-specific `[[overrides]]` see the temporary name.
-
-For chapter declarations, add a root comment:
-
-```tex
-% !TEX root = ../main.tex
-```
-
-The path is relative to the chapter. Supported local inputs, classes, and packages contribute declaration context. See [Project context](Project-Context).
-
-Command-line arguments can override project rules. For example, use this `args` array for two-space indentation and explicit 88-column wrapping:
-
-```json
-[
-    "--print",
-    "--indent-width", "2",
-    "--wrap", "--wrap-width", "88",
-    "%TMPFILE%"
-]
-```
+For a chapter that uses declarations from the main document, include a root comment such as `% !TEX root = ../main.tex`. The path is relative to the chapter. [Project context](Project-Context)
 
 For an explicit shared configuration, use `--config` with an absolute path:
 

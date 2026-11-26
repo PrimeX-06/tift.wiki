@@ -1,61 +1,31 @@
 # BibTeX and BibLaTeX
 
-The same `[bibtex]` settings apply to BibTeX and BibLaTeX `.bib` files. Default formatting aligns field assignments while preserving source name case, entry order, field order, and value expressions. Entry sorting and data cleanup remain disabled by default.
+Preview a bibliography with `tift --diff references.bib`. By default, tift indents fields and aligns their assignments. Citation keys, field order and entry order stay as authored.
 
-Generate an editable default configuration, inspect the effective settings for a bibliography, and preview its formatting:
+| To change… | Use |
+|---|---|
+| The spelling and layout of fields | `name-case`, `align-fields` and `value-delimiters` under `[bibtex]` |
+| The order of fields inside a record | `field-order` |
+| The order of records in the file | `sort = true` with an optional `sort-by` list |
+| The contents of records | `[bibtex.cleanup]` with individual operations enabled |
 
-```sh
-tift --dump-config > tift.toml
-tift --show-config references.bib
-tift --diff references.bib
-```
+## Field layout
 
-```toml
-[bibtex]
-normalize = true
-name-case = "preserve"
-sort = false
-```
+A short entry such as `@book{lee,title={Optics},year={2020}}` formats as follows.
 
-Normalization aligns `=` assignments. Entry types and regular field names keep their authored case, including mixed case within one file. `name-case = "lower"` or `"upper"` applies a uniform spelling to entry types and regular field names, including BibLaTeX types and custom fields. Citation keys, `@string` macro names, macro references, and values retain their case. Field and entry order stay as authored until their ordering settings are enabled. Set `normalize = false` to use uniform assignment spacing; the selected name-case policy remains effective.
-
-| Setting | Default | Behavior |
-|---|---|---|
-| `normalize` | `true` | Apply assignment normalization and alignment |
-| `name-case` | `"preserve"` | Preserve entry-type and regular field-name case; `"lower"` or `"upper"` selects uniform case |
-| `align-fields` | `true` | Align regular `=` assignments when normalization is enabled |
-| `value-delimiters` | `"preserve"` | Keep values as authored, or request `"braces"` or `"quotes"` for safe literal pieces |
-| `field-order` | `[]` | Preserve fields, use `["canonical"]`, use `["alphabetical"]`, or provide preferred field names |
-| `sort` | `false` | Sort eligible consecutive regular entries |
-| `sort-by` | `["key"]` | Use citation keys, entry types, or field names as successive sort criteria |
-| `case-sensitive` | `false` | Compare sort values case-insensitively by default |
-
-## Classic BibTeX styles
-
-Preview a style with `tift --diff journal.bst`. Top-level commands start on separate lines. Function bodies use the project indentation, and quoted strings retain their contents. For example, `FUNCTION {write.title} {title write$}` formats as follows.
-
-```bst
-FUNCTION {write.title} {
-    title write$
-}
-```
-
-## Embedded files
-
-A literal `.bib` filename in `filecontents` or `filecontents*`, including `\jobname.bib`, uses the same field layout, sorting, and cleanup settings as a standalone bibliography. For example, `@book{lee,title={Optics},year={2020}}` becomes:
-
-```tex
-\begin{filecontents*}{refs.bib}
+```bibtex
 @book{lee,
     title = {Optics},
     year  = {2020},
 }
-\end{filecontents*}
 ```
 
-Set `bibtex.format-filecontents = false` to keep the original payload. The declared filename also selects the formatter for other supported types, including `.bst`, `.sty`, and `.tex`. Unsupported extensions and unresolved filename macros retain their source layout.
+Use `align-fields = false` for regular spacing around `=`. The `name-case` setting applies independently. Long literal author or editor lists, keywords, related keys and concatenated expressions have separate optional width thresholds. [Bibliography settings and defaults](Configuration#bibtex-and-biblatex)
 
-## Name case
+
+### Name case
+
+Set `name-case` to `"upper"` or `"lower"` to change entry types and field names. Citation keys, string macro names and their references retain their spelling.
 
 ```toml
 [bibtex]
@@ -82,7 +52,7 @@ formats as:
 
 Directive types such as `@string`, `@preamble`, and `@comment` follow the same name-case policy. String definitions retain their macro-name spelling, and comment bodies retain their contents. BibLaTeX annotation fields such as `author+an` and custom fields use the ordinary field layout.
 
-## Value expressions
+### Value expressions
 
 By default, tift collapses repeated spaces in ordinary field text. It preserves spaces inside inline verbatim code such as `\verb|a  b|` and in literal fields such as `url` and `doi`. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
 
@@ -148,7 +118,7 @@ Earlier `@string` definitions are used when deriving comparison text, including 
 
 String expansion for sorting has an allocation budget proportional to the input size. If an expression exceeds that budget or depends on an unresolved string, tift preserves the expression and reports a warning at its source position. Its entry forms a sorting boundary; other safely resolved runs continue to sort.
 
-## Ordering boundaries
+### Ordering boundaries
 
 Entries stay on the same side of `@string`, `@preamble`, `@comment`, outside comments, non-entry text, and protected regions. Sorting preserves existing source-relative order between entries linked by `crossref`, `xref`, or `xdata`; independent entries can move around those constraints. Duplicate citation keys remain fixed sorting boundaries, preserving duplicate precedence. Optional cleanup can consolidate compatible duplicate entries before sorting. Blank lines follow the configured whitespace limits, and multiline value content retains its source whitespace.
 
@@ -156,25 +126,7 @@ Use `% tift: off` / `% tift: on` or `% tift: skip` to protect bibliography conte
 
 ## Optional data cleanup
 
-Configure data edits under `[bibtex.cleanup]`. All cleanup switches default to `false`, and author lists have no default limit:
-
-```toml
-[bibtex.cleanup]
-enabled = false
-months = false
-sentence-case-titles = false
-remove-duplicate-fields = false
-remove-empty-fields = false
-merge-duplicate-entries = false
-normalize-urls = false
-escape-special-characters = false
-generate-missing-keys = false
-# max-authors = 8 # Optional positive limit; omitted means unlimited.
-```
-
-Set `enabled = true` and select the operations you want. Enabling the group alone keeps every operation disabled. Setting `enabled = false` disables the whole group, including an author limit configured with `max-authors`. Omitted options inherit their defaults.
-
-For example, normalize months and remove empty fields:
+To edit metadata, enable `[bibtex.cleanup]` and select individual operations. Each operation defaults to off. For example, these settings convert literal month names to standard macros and remove empty fields.
 
 ```toml
 [bibtex.cleanup]
@@ -234,16 +186,7 @@ formats as:
 
 Generated keys use the cleaned fields. Use the generated key when adding a citation to the new entry. If a key already exists, tift retains it.
 
-Delimiter conversion remains controlled by `[bibtex].value-delimiters` and can be combined with cleanup:
 
-```toml
-[bibtex]
-value-delimiters = "braces"
-
-[bibtex.cleanup]
-enabled = true
-months = true
-```
 
 ### Duplicate records and conflicts
 
@@ -263,3 +206,19 @@ Both records retain their own fields and tift reports a warning. Complete identi
 Cleanup warnings identify source positions for conflicting fields, ambiguous records, and expressions that cannot be safely edited. Preview changes with `tift --diff references.bib` before applying them. Protected bibliography content retains its bytes.
 
 Malformed active input produces an error diagnostic and retains the complete original file. Successful formatting and cleanup are idempotent: formatting the result again produces the same text.
+
+## Classic BibTeX styles
+
+Preview a style with `tift --diff journal.bst`. Top-level commands start on separate lines. Function bodies use the project indentation, and quoted strings retain their contents. For example, `FUNCTION {write.title} {title write$}` formats as follows.
+
+```bst
+FUNCTION {write.title} {
+    title write$
+}
+```
+
+## Embedded files
+
+A `filecontents` or `filecontents*` environment with a literal filename such as `refs.bib` or `\jobname.bib` uses the same bibliography settings as a standalone file. The extension also selects the formatter for `.bst`, `.sty` and other supported payloads. Unresolved filename macros and unsupported extensions keep their original contents.
+
+Set `bibtex.format-filecontents = false` to preserve embedded files.

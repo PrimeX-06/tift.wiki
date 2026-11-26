@@ -1,6 +1,6 @@
 # Project declaration context
 
-The CLI prepares command and environment declarations from the selected source and supported local dependencies. This gives custom syntax a consistent header and protection model when formatting a single chapter.
+A chapter may use an environment defined in a package loaded by `main.tex`. Point the chapter at the main file to make those declarations available when formatting the chapter on its own. The CLI reads dependencies for context and writes only the selected formatting targets.
 
 ## Selecting the root
 

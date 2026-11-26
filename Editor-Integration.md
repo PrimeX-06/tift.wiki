@@ -8,25 +8,9 @@ tift - --stdin-filename /path/to/main.tex
 
 Formatted text goes to stdout and diagnostics to stderr. The virtual path may refer to an unsaved file.
 
-## Visual Studio Code / LaTeX Workshop
+## Visual Studio Code and LaTeX Workshop
 
-```json
-{
-    "latex-workshop.formatting.latex": "latexindent",
-    "latex-workshop.formatting.latexindent.path": "tift",
-    "latex-workshop.formatting.latexindent.args": ["--print", "%TMPFILE%"],
-    "[latex]": {
-        "editor.defaultFormatter": "James-Yu.latex-workshop",
-        "editor.formatOnSave": true
-    }
-}
-```
-
-LaTeX Workshop's latexindent adapter sends a temporary file in the document directory. Configuration discovery uses that directory; filename-specific overrides see the temporary name. For exact path-based overrides, use an editor integration that supplies stdin and the original document path.
-
-Open the command palette and choose **Preferences: Open Workspace Settings (JSON)** to merge these settings. Open a `.tex` file, then run **Format Document** or save it. The default shortcut is **Shift+Alt+F** on Windows/Linux and **Shift+Option+F** on macOS. Set `editor.formatOnSave` to `false` for manual formatting.
-
-The [VS Code guide](VS-Code) covers installation, absolute paths, configuration, and troubleshooting.
+Select LaTeX Workshop as the document formatter and point its latexindent adapter at `tift`. The adapter calls `tift --print` with a temporary file in the document directory. [Copyable workspace settings and format-on-save instructions](VS-Code#workspace-settings)
 
 ## Neovim / Conform
 
@@ -61,7 +45,7 @@ repos:
         entry: tift --check
         language: system
         types: [file]
-        files: '\.(tex|tikz|sty|cls|bib|dtx|ins)$'
+        files: '(?i)\.(tex|ltx|drv|tikz|sty|def|cfg|fd|cls|clo|bbx|cbx|lbx|dbx|bib|bst|dtx|fdd|ins)$'
 ```
 
 Install the hook with `pre-commit install`. Run `pre-commit run --all-files` to check the repository. This hook requires an installed tift executable. Change `entry` to `tift` if your preferred hook writes formatting before a commit.

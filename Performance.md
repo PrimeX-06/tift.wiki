@@ -15,18 +15,11 @@ Project declarations are resolved before file formatting so local command and en
 
 ## Repeated runs
 
-Persistent result caching stores results for exact source bytes, effective settings, file kind, and executable content. Dependency changes participate in the effective project context.
-
-```sh
-tift --check .
-tift --no-cache --check .
-```
-
-The [cache and tracing guide](Cache-and-Tracing) describes storage, invalidation, and diagnostics. The [project context guide](Project-Context) covers roots, local imports, and declaration inference.
+Use `tift --check .` for routine checks. The CLI reuses eligible results across runs after resolving the project's declarations. If you're timing the formatter, pass `--no-cache` so every file is processed. [Cache storage and invalidation](Cache-and-Tracing) · [Project declarations](Project-Context)
 
 ## Measuring formatting work
 
-Use `--no-cache` to measure actual formatting rather than a result-cache hit. `--trace` reports project preparation and formatting stage times without changing the result:
+Use `--trace` to see how much time goes to project preparation and individual formatting stages.
 
 ```sh
 tift --no-cache --trace --check main.tex

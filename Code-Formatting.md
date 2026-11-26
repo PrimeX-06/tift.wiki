@@ -1,14 +1,13 @@
 # Code and docstrip formatting
 
-Algorithm2e and expl3 layout is enabled by default. The corresponding TOML switches are:
+| Source | What tift formats | Setting |
+|---|---|---|
+| algorithm2e | Braced loops, branches and statements | `code.algorithm2e` |
+| algpseudocode | Indentation between matching opening and closing commands | `indent.algpseudocode` |
+| expl3 | Recognized definitions and calls in expl3 regions | `code.expl3` |
+| Docstrip | Documentation paragraphs, code regions and installation scripts | `wrap`, `sentences` and `code` |
 
-```toml
-[code]
-algorithm2e = true
-expl3 = true
-```
-
-Both switches default to `true`; set either to `false` to disable its dedicated layout. Dedicated code layout and `.dtx` / `.ins` parsing use tift’s structural scanner and native code printers. Regular `.tex`, `.sty`, and `.cls` files retain tift's formatting stages; the dedicated stage handles only selected algorithm environments and expl3 regions. Dedicated indentation uses spaces with `indent.width`.
+The three Boolean switches above are enabled by default. The algorithm2e and expl3 code layouts indent with spaces using `indent.width`.
 
 ## algorithm2e
 
@@ -64,18 +63,16 @@ Preserve layout retains a single-line `\generate{\file{...}{...}}`. Installation
 
 DTX documentation paragraphs use tift's `wrap` and `sentences` options. For example, `wrap.mode = "rewrap"` joins old documentation lines and wraps to `wrap.columns`. Every output line receives a `% ` margin, whose two columns count toward the width budget. Double-percent comments, guards, `macrocode` markers, protected regions, and atomic math keep their boundaries.
 
-The docstrip code layer uses the native code printer with `indent.width`, `code` switches, content protection, and global file-whitespace settings. Its documentation layer uses `wrap` / `sentences`. The separate native math pass also applies to eligible formulas in `.dtx` and `.ins`; installation preambles and postambles retain their literal data. Native named indentation, structural breaks, argument rules, and `alignment.justification = "columns"` apply in ordinary TeX stages; these rules currently do not enter the docstrip code layer.
+Docstrip formats documentation and code separately. Prose settings apply to the `%` documentation margin. The code layer uses `indent.width` and the `code` switches. Named indentation rules, structural break rules, command-argument layout and specification-based cell justification apply in ordinary TeX sources.
 
-Documentation and executable code have separate mathematical views with offsets into the original file. Short verbatim declared by `ltxdoc` keeps characters such as `$` literal inside its delimiters. `\DoNotIndex` arguments retain their role as macro-name data. Code comments remain attached to their statements, including `%^^A` comments that could acquire a different meaning at the documentation margin.
+In documented code, `ltxdoc` short-verbatim delimiters protect literal characters such as `$`. Arguments to `\DoNotIndex` retain their macro names, and code comments stay with their statements.
 
 ## Literal code protection
 
 Literal protection covers supported listings, minted, FancyVerb, PythonTeX, newverbs, codehigh, scontents, and tcolorbox readers. Recognized factories can declare custom raw environments and inline commands. Package context selects ambiguous names such as `codebox` and `python`; source redefinitions and explicit syntax rules determine which reader applies. Formatting retains the code body's spaces, special characters, and line breaks.
 
-## Math and protection
+## Formulas inside code
 
-Complete math regions and protected content are opaque to the dedicated printer. This includes standard math delimiters and environments, `\ensuremath`, fractions, roots, and other known math-argument commands. Their original source is restored after code layout. The separate native math stage is enabled by default for ordinary TeX and eligible docstrip formulas; it controls recognized formula spacing and line breaks. Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer math alignment continue to apply.
+An algorithm can contain both a statement terminator and a mathematical spacing command spelled `\;`. The code formatter distinguishes the two. Formula spacing and display wrapping are controlled by `[math]`, including in eligible docstrip regions. Set `math.enabled = false` to preserve formula-internal layout. [Formula formatting](Math-Formatting)
 
-Formatting controls, verbatim, and configured raw content preserve internal indentation, trailing spaces, and line breaks. Ordinary selected code fragments retain their layout if dedicated parsing or opaque restoration cannot be completed safely. The input BOM is preserved. `[output]` controls line endings and the final newline.
-
-See [configuration](Configuration) for formatting controls and file-specific settings.
+Formatting directives and raw regions preserve their internal whitespace. When tift cannot safely lay out a code fragment, it keeps the authored layout. [Supported syntax and protection](Supported-Syntax)

@@ -1,21 +1,13 @@
 # Table column alignment
 
-Table source follows recognized column specifications by default:
+Use table alignment to make `&` separators and cell contents line up in the source. By default, `alignment.justification = "columns"` reads each column's alignment from the table header. Set a named rule to change one environment.
 
 ```toml
-[alignment]
-justification = "columns"
-```
-
-`l`, `c`, and `r` select left, center, and right justification for each source cell. Use `"left"`, `"center"`, or `"right"` for uniform justification, or set a named environment rule:
-
-```toml
-[alignment.rules.tblr]
-justification = "columns"
-
 [alignment.rules.tabular]
 justification = "left"
 ```
+
+This gives `tabular` uniformly left-aligned cells. Other environments continue to follow their specifications.
 
 ## Left, center, and right columns
 
@@ -73,6 +65,12 @@ a&b&c\\
 ```
 
 Modifiers remain attached to their logical columns. Dynamic or unsupported specifications retain their layout. A named `alignment.rules.<environment>.column-spec` setting overrides the global mode. Source cell justification continues to follow `alignment.justification`.
+
+## Numeric columns and wide rows
+
+Numeric `S` and `D` columns can align decimal points, including values with uncertainties or exponents. Set `alignment.align-decimals = false` to use ordinary cell justification. When a long table contains several sections, `alignment.align-by-section = true` measures each section separately at recognized rules such as `\midrule`.
+
+To fold wide source rows at outer cell boundaries, set `alignment.row-wrap-columns` to a positive column budget. A cell containing a nested environment stays together. [Alignment settings](Configuration#alignment)
 
 ## Recognized specifications
 

@@ -1,22 +1,16 @@
 # Formula formatting
 
-Formula formatting is enabled by default. Disable the complete math stage with:
+tift spaces inline and displayed formulas by default. In `$x ^ 2+y$` it attaches the superscript and separates the binary operator, producing `$x^2 + y$`. For a long displayed formula you can also choose where tift may break the line.
 
-```toml
-[math]
-enabled = false
-```
+| To change… | Setting |
+|---|---|
+| Horizontal spacing inside formulas | `math.spacing = false` keeps authored spaces. |
+| Line breaks in single-formula displays | `math.wrap` selects `"break"` (default), `"preserve"` or `"single-line"`. |
+| Alignment across equation rows | `alignment.justification` controls placement in paired columns. |
 
-Ordinary indentation and outer equation alignment follow their own configuration.
+Set `math.enabled = false` to skip formula spacing and display wrapping together. Outer indentation and alignment have their own settings.
 
 ## Spacing rules
-
-`math.spacing` defaults to `true`. Set it to `false` to retain horizontal formula whitespace while keeping display line-break settings active:
-
-```toml
-[math]
-spacing = false
-```
 
 Known infix binary operators and relations receive source spaces: `a+b` becomes `a + b`, and `a\leqslant b` becomes `a \leqslant b`. Unary signs stay with their operand. Slash gaps are preserved when both sides have a space: `a / b` stays unchanged. One-sided gaps in `a/ b` and `a /b` are removed. Compound relations such as `<=` and `:=` remain intact.
 
@@ -34,32 +28,6 @@ Script attachment gaps are removed, so `x ^ 2` becomes `x^2` and `a _ i` becomes
 Ordinary paired parentheses retain interior gaps when both sides have a space: `( a )` stays unchanged. One-sided gaps in `( a)` and `(a )` are removed. The same rule applies inside `\left` and `\right` pairs. The sizing commands attach to their delimiter, so `\left (a\right )` becomes `\left(a\right)`. Required control-word separators remain intact, including the space in `\langle a\rangle`. Repeated spaces on the same physical math line collapse to one space, so `a  b` becomes `a b`. Explicit spacing commands and text arguments preserve their contents. Known math arguments such as fractions, roots, and `\ensuremath` use math spacing.
 
 Common unicode-math and AMS symbols receive their corresponding formula spacing. Complete control sequences retain their spelling, including `\inA`.
-
-## Package commands and environments
-
-Mathematical arguments are recognized independently of style, dimension, and declaration arguments. Text arguments inside formulas retain their text spacing.
-
-| Package | Recognized forms | Source behavior |
-|---|---|---|
-| mathtools | `mathclap`, `mathllap`, `mathrlap`, `cramped` variants, `underbracket`, `overbracket`, `splitfrac`, `splitdfrac`, `prescript` | Mathematical arguments use formula spacing; optional styles and dimensions retain their contents |
-| AMS and mathtools | Extensible arrows such as `xleftarrow`, `xrightarrow`, `xleftrightarrow`, and `xmapsto` | Both arrow labels use math spacing |
-| mathtools | `dcases`, `rcases`, `drcases`, starred forms, and `cases*` | Align cells; the second column in starred cases retains text spacing |
-| breqn | `dmath`, `dmath*`, `darray`, `dgroup`, `dseries`, and starred wrappers | Recognize optional headers; mathematical bodies and explicit nested formulas use their corresponding math modes |
-| commath | `od`, `tod`, `dod`, `pd`, `tpd`, `dpd`, `md`, `tmd`, `dmd` | Recognize derivative order, function, and variable arguments |
-| tensor | `tensor`, `indices`, `nuclide` | Preserve stars and optional left indices; format mathematical object and index arguments |
-| braket | `bra`, `ket`, `braket`, `Bra`, `Ket`, `Braket`, `set`, `Set` | Format mathematical arguments and preserve vertical-bar separators |
-| accents | `accentset`, `underaccent`, `undertilde` | Format mathematical arguments |
-| relsize | `mathlarger`, `mathsmaller` | Format mathematical arguments |
-| cancel | `cancel`, `bcancel`, `xcancel`, `cancelto` | Cancellation contents follow their surrounding mode; `cancelto` has mathematical arguments |
-| nicefrac / xfrac | `nicefrac[font]{numerator}{denominator}`, `sfrac[instance]{numerator}[separator]{denominator}` | Follow surrounding text or math mode; settings retain their domains |
-
-```tex
-\od[2]{x + y}{t}
-\tensor[^a_b]{T + S}{^c_d}
-$a \xleftrightarrow[x + y]{n = m} b$
-```
-
-Paired-delimiter declarations (`DeclarePairedDelimiter`, `DeclarePairedDelimiterX`, and `DeclarePairedDelimiterXPP`) retain their declaration arguments. Generated custom command names use custom syntax settings. Source redefinitions and explicit syntax rules take precedence. Breqn bodies retain their authored line boundaries.
 
 ## Paired equations
 
@@ -100,4 +68,30 @@ Display body indentation follows `indent.rules.displayMath`, `indent.rules.'$$'`
 
 Math also applies to eligible style, class, DTX, and INS source. DTX documentation margins remain intact; margin-bearing multiline formulas retain their authored line breaks. INS preambles and postambles remain literal generated-file data.
 
-See [code and docstrip formatting](Code-Formatting) for the surrounding code layer, and [configuration](Configuration) for defaults and indentation options.
+## Package commands and environments
+
+Mathematical arguments are recognized independently of style, dimension, and declaration arguments. Text arguments inside formulas retain their text spacing.
+
+| Package | Recognized forms | Source behavior |
+|---|---|---|
+| mathtools | `mathclap`, `mathllap`, `mathrlap`, `cramped` variants, `underbracket`, `overbracket`, `splitfrac`, `splitdfrac`, `prescript` | Mathematical arguments use formula spacing; optional styles and dimensions retain their contents |
+| AMS and mathtools | Extensible arrows such as `xleftarrow`, `xrightarrow`, `xleftrightarrow`, and `xmapsto` | Both arrow labels use math spacing |
+| mathtools | `dcases`, `rcases`, `drcases`, starred forms, and `cases*` | Align cells; the second column in starred cases retains text spacing |
+| breqn | `dmath`, `dmath*`, `darray`, `dgroup`, `dseries`, and starred wrappers | Recognize optional headers; mathematical bodies and explicit nested formulas use their corresponding math modes |
+| commath | `od`, `tod`, `dod`, `pd`, `tpd`, `dpd`, `md`, `tmd`, `dmd` | Recognize derivative order, function, and variable arguments |
+| tensor | `tensor`, `indices`, `nuclide` | Preserve stars and optional left indices; format mathematical object and index arguments |
+| braket | `bra`, `ket`, `braket`, `Bra`, `Ket`, `Braket`, `set`, `Set` | Format mathematical arguments and preserve vertical-bar separators |
+| accents | `accentset`, `underaccent`, `undertilde` | Format mathematical arguments |
+| relsize | `mathlarger`, `mathsmaller` | Format mathematical arguments |
+| cancel | `cancel`, `bcancel`, `xcancel`, `cancelto` | Cancellation contents follow their surrounding mode; `cancelto` has mathematical arguments |
+| nicefrac / xfrac | `nicefrac[font]{numerator}{denominator}`, `sfrac[instance]{numerator}[separator]{denominator}` | Follow surrounding text or math mode; settings retain their domains |
+
+```tex
+\od[2]{x + y}{t}
+\tensor[^a_b]{T + S}{^c_d}
+$a \xleftrightarrow[x + y]{n = m} b$
+```
+
+Paired-delimiter declarations (`DeclarePairedDelimiter`, `DeclarePairedDelimiterX`, and `DeclarePairedDelimiterXPP`) retain their declaration arguments. Generated custom command names use custom syntax settings. Source redefinitions and explicit syntax rules take precedence. Breqn bodies retain their authored line boundaries.
+
+[Code and docstrip formatting](Code-Formatting) · [Math settings](Configuration#formula-layout)
