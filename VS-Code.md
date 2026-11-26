@@ -7,7 +7,7 @@ Use tift through LaTeX Workshop's configurable `latexindent` adapter. The adapte
 Install tift with Rust 1.99.1 or later:
 
 ```sh
-cargo install tift --version 0.1.9 --locked --registry crates-io
+cargo install tift --version 0.2.1 --locked --registry crates-io
 tift --version
 ```
 

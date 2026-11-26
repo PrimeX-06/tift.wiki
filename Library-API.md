@@ -4,7 +4,7 @@
 
 ```toml
 [dependencies]
-tift = "0.1.9"
+tift = "0.2.1"
 ```
 
 ```rust
@@ -67,6 +67,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 ```
+
+Use `LineRanges::changed_since(original, current)` to select added and replaced lines from two source strings. Pass the selection and the current source to `format_ranges`. Deletion-only edits select no current lines, and LF/CRLF differences alone are ignored.
 
 Line selections are one-based. Formatting uses full-document structure and widths, then restricts edits. Transformations redistributing text across selected boundaries retain original source and emit warnings.
 

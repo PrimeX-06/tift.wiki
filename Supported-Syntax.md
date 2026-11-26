@@ -14,6 +14,7 @@ File extensions are recognized without regard to letter case. Explicit files, di
 | Classes and class options | `.cls`, `.clo` |
 | BibLaTeX styles, languages and data models | `.bbx`, `.cbx`, `.lbx`, `.dbx` |
 | Bibliography data | `.bib` |
+| Classic BibTeX styles | `.bst` |
 | Documented TeX and font definitions | `.dtx`, `.fdd` |
 | Docstrip installation scripts | `.ins` |
 
@@ -42,6 +43,8 @@ Definition and style files receive package source handling, including internal `
 Coverage applies to documented literal forms. Package loading context, local redefinitions, explicit rules, and protection constrain the selected behavior. The [source registries](https://github.com/PrimeX-06/tift/tree/main/src/packages) list recognized package commands and environments.
 
 csquotes display environments keep their metadata separate from the quoted body. For example, `displaycquote` reads optional prenote and postnote slots, a citation key, and optional punctuation before the body; foreign-language variants read the language first. Inline commands such as `\textquote`, `\foreigntextquote` and `\textcquote` use their package-specific argument counts so the following prose is not absorbed into the quotation.
+
+Xy-pic’s `\xymatrix` keeps its spacing switches and matrix body together. Alignment markers inside the matrix belong to that matrix even when it appears in an outer table or display.
 
 Static column specifications cover 54 table and array environments. Tabularray supports ordered row/column/cell overrides, selectors, and span-aware measurement. See [table column alignment](Table-Alignment) for recognized grammar and fallback behavior. TikZ fragments with a `.tikz` extension use the normal TeX formatting pipeline.
 
@@ -82,6 +85,8 @@ take priority.
 ## Literal regions
 
 Verbatim environments, inline `\verb`, `\lstinline`, supported minted commands, and configured raw regions preserve their content. Raw code factories such as `\newminted`, `\lstnewenvironment`, and supported tcolorbox listing declarations can introduce additional literal environments.
+
+With their defining packages loaded, `forestexample` (forest-doc), `numVblock` (numberedblock), `codeexample` (the PGF manual), sim-os-menus terminal listings, and `ebnf` (naive-ebnf) preserve their example or grammar bodies. In URL wrappers, a braced `\path` argument retains its literal path when `url` is loaded and TikZ is absent.
 
 The `fancyvrb-ex` environments `Example`, `CenterExample`, `SideBySideExample`, `PCenterExample`, and `PSideBySideExample` preserve their recorded source. Their option and coordinate headers remain attached to the environment. This retains indentation used by `gobble` and the exact code displayed in a compiled document.
 
@@ -124,6 +129,8 @@ uncertain, including global assignments. An ordinary source redefinition can
 replace a built-in conditional meaning.
 
 Literal xparse declarations retain their complete signatures: mandatory and optional arguments, defaults, stars and token switches, embellishments, custom delimiters, verbatim arguments, environment bodies, and processors. The same argument boundaries apply to local declarations, imported project declarations, and explicit `syntax.commands` or `syntax.environment-arguments` signatures. Default values and processor code retain their source tokens.
+
+Braced xparse verbatim arguments can contain nested braces. Text-font commands such as `\emph` also accept a single unbraced token. In Beamer, beamerarticle, and ltx-talk contexts, text-font commands and `\label` recognize overlay specifications. The contents of `\addtocontents` are treated as delayed code.
 
 Natbib citations accept their two optional notes and citation-key argument. Subcaption's `subfigure`, `subtable`, and `subcaptionblock` retain `[position][height][inner position]{width}` before their content. Etoolbox patch and hook commands retain their target/search/replacement/inserted code; immediate success and failure branches remain available for formatting.
 

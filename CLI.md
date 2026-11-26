@@ -4,7 +4,7 @@
 tift [OPTIONS] [PATHS]...
 ```
 
-Paths can name files and directories. With no paths, the current directory is scanned recursively for `.tex`, `.tikz`, `.sty`, `.cls`, `.bib`, `.bst`, `.dtx`, and `.ins`. Use one `-` input to read stdin. `--stdin-filename` supplies its file kind and path for configuration and overrides. TikZ source fragments use ordinary TeX formatting, including paths, loops, math, and project declarations.
+Paths can name files and directories. With no paths, the current directory is scanned recursively for [supported file types](Supported-Syntax#file-types). Use one `-` input to read stdin. `--stdin-filename` supplies its file kind and path for configuration and overrides. TikZ source fragments use ordinary TeX formatting, including paths, loops, math, and project declarations.
 
 ## Input and output modes
 
@@ -18,6 +18,7 @@ Paths can name files and directories. With no paths, the current directory is sc
 | `--fail-on-change` | Return 1 when content changes, including after writes |
 | `--stdin-filename PATH` | Select stdin type, configuration, and overrides through a virtual path |
 | `--lines RANGES`, `-n RANGES` | Format one-based selected lines |
+| `--changed-since REV` | Format added or modified worktree lines relative to a Git revision |
 
 Without a preview or separate-output mode, files are formatted in place. `--check` and `--diff` can be combined. `--print` conflicts with both. `--output` conflicts with preview modes and backups; `--backup` also conflicts with preview modes. Print and output require one input. The destination directory must already exist.
 
@@ -32,6 +33,8 @@ tift --lines '3,7-12,!9' main.tex
 ```
 
 Range expressions accept single lines, closed ranges, comma-separated selections, and `!` exclusions. Unselected physical lines retain their bytes. Cross-boundary transformations are retained as original source and produce warnings; select the complete paragraph or block when necessary.
+
+To preview the staged and unstaged edits to your paper, run `tift --diff --changed-since HEAD` from the project root. To apply the changes, run `tift --changed-since HEAD`. A commit or tag can replace `HEAD`. New, non-ignored inputs are formatted in full. A deletion alone selects no current line. Use one selection option per invocation. All paths must belong to one Git worktree. Use `--lines` for a manual selection or stdin.
 
 ## File encodings
 
@@ -49,7 +52,7 @@ Bibliographies can also use the JabRef-style declaration:
 
 Comment keywords and encoding labels are case insensitive. Common labels include `UTF-8`, `latin1`, `latin2`, `latin9`, `cp1251`, `cp1252`, `GBK`, `GB18030`, `Big5`, and `Shift_JIS`. The TeXworks label `UTF-8 Unicode` is accepted. UTF-16 requires both a BOM and an explicit UTF-16 encoding comment. UTF-8 BOMs are preserved.
 
-Each project input uses its own header. A declaration inside document content has no effect. Commands such as `\usepackage[latin1]{inputenc}` do not select the formatter's file encoding.
+An explicit encoding header takes precedence. For a standalone file without one, tift first accepts valid UTF-8. If UTF-8 decoding fails, a literal `\usepackage[latin1]{inputenc}` in the opening package declarations can select the legacy encoding. For documents loading `CJK`, all non-ASCII bytes must lie inside matched `CJK` or `CJK*` environments that specify the same supported encoding. Files with mixed encodings need conversion before formatting. For a child read through a XeTeX loader, see [local imports](Project-Context#local-imports).
 
 In-place writes, separate output, and formatted stdout preserve the input encoding. Unified diffs use UTF-8. Diagnostic byte positions refer to the original encoded file; stage traces describe the decoded UTF-8 text. Backups preserve the original bytes.
 

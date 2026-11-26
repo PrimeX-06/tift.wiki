@@ -84,7 +84,7 @@ Directive types such as `@string`, `@preamble`, and `@comment` follow the same n
 
 ## Value expressions
 
-Values keep their whitespace and expression structure. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
+By default, tift collapses repeated spaces in ordinary field text. It preserves spaces inside inline verbatim code such as `\verb|a  b|` and in literal fields such as `url` and `doi`. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
 
 With `value-delimiters = "braces"`, a quoted literal piece becomes a braced literal piece. With `value-delimiters = "quotes"`, a braced piece is converted only when its outer level contains no quotation mark. Nested quotes protected by braces and TeX accent commands retain their spelling. Unsafe pieces stay as authored.
 

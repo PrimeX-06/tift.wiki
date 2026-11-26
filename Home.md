@@ -6,6 +6,8 @@ Supported CJK syntax includes ctex, xeCJK, xeCJKfntef, xpinyin, zhnumber, zhlips
 
 Install [tift](Getting-Started), then preview a document with `tift --diff main.tex`. Defaults use four-space indentation, recognized table column specifications, formula whitespace formatting, bibliography layout, and algorithm2e/expl3 layout. Prose line breaks are preserved; bibliography sorting and data cleanup are disabled. Local command definitions and project imports supply environment aliases and signatures.
 
+Try the [browser Playground](https://primex-06.github.io/tift/#playground) to format a LaTeX or BibTeX snippet and change the indentation width or switch to tabs.
+
 ## Guides
 
 | Page | Contents |

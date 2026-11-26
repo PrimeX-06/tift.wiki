@@ -18,13 +18,13 @@ For a platform binary, choose the Windows x86_64 ZIP, Linux x86_64 tar archive, 
 To install from the release source:
 
 ```sh
-cargo +1.99.1 install --git https://github.com/PrimeX-06/tift.git --tag v0.1.9 --locked tift
+cargo +1.99.1 install --git https://github.com/PrimeX-06/tift.git --tag v0.2.1 --locked tift
 ```
 
 For a local checkout:
 
 ```sh
-git clone --branch v0.1.9 https://github.com/PrimeX-06/tift.git
+git clone --branch v0.2.1 https://github.com/PrimeX-06/tift.git
 cd tift
 cargo install --path . --locked
 ```

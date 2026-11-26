@@ -29,6 +29,15 @@ Local class/package imports include `\documentclass`, `\LoadClass`, `\LoadClassW
 
 Put `% !TEX root = ../main.tex` in `chapters/one.tex` to use declarations from `config/set.tex`. Formatting retains the input commands. Dependency reads add declaration context; they do not add formatting targets.
 
+When reading local declarations, tift recognizes a literal XeTeX encoding assignment immediately before the loader. Blank lines and comments may separate the two lines.
+
+```tex
+\XeTeXdefaultencoding "windows-1252"
+\input{legacy-macros}
+```
+
+The child’s own encoding header takes precedence. When formatting `legacy-macros.tex` directly, give it an encoding declaration of its own.
+
 ## Literal path macros
 
 Known zero-argument macros can supply paths:
@@ -64,6 +73,8 @@ preserve-body = true
 ```
 
 Custom tables need named alignment selection. Ordinary tcolorbox factories infer fixed headers with at most one leading optional argument; explicit signatures handle other layouts.
+
+A locally imported command can wrap a balanced environment, such as a `minipage`. Later calls inherit that balanced structure when tift can resolve the definition at the loader.
 
 ## Ordering and scope
 

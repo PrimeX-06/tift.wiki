@@ -96,7 +96,9 @@ tift --rewrap --wrap-width 88 main.tex
 
 Sentence splitting retains old breaks within each sentence by default. Setting `preserve-line-breaks = false` permits joining during sentence-only layout; an active wrapping stage retains the boundaries it receives. `wrap.stage` and `sentences.stage` control stage order.
 
-`comments = true` wraps long standalone and trailing comments with retained markers and indentation. `prose-commands` permits custom commands at prose starts. `text-commands` controls ordinary-text parameter selection; `[]` disables it. `break-chars = ['-']` permits tight width-triggered punctuation breaks with spacing-preserving comments.
+`comments.wrap = true` wraps long standalone and trailing comments with retained markers and indentation. `prose-commands` permits custom commands at prose starts. `text-commands` controls ordinary-text parameter selection; `[]` disables it. `break-chars = ['-']` permits tight width-triggered punctuation breaks with spacing-preserving comments.
+
+When wrapping prose, tift keeps a reference with its name when both fit on a line, including `Section \ref{sec:intro}`, `Eq. \eqref{eq:main}`, and `page \pageref{app:data}`. Comment wrapping preserves arara directives.
 
 ## Command arguments
 
@@ -119,14 +121,14 @@ Explicit `mode = "expand"` requests multiline layout; `"preserve"` keeps the sel
 
 ## BibTeX
 
-Default bibliography formatting preserves entry-type and field-name case and aligns assignments. `[bibtex] name-case = "lower"` or `"upper"` selects uniform name case. Entry order, field order, citation keys, brace/quote values, concatenations, and multiline value contents stay as authored. `@string`, `@preamble`, and comment entries have dedicated handling. [BibTeX and BibLaTeX](BibTeX) covers delimiter choices, field ordering, and optional sorting by key, author, year, or custom criteria.
+Default bibliography formatting preserves entry-type and field-name case and aligns assignments. `[bibtex] name-case = "lower"` or `"upper"` selects uniform name case. Entry order, field order, citation keys, value delimiters, and concatenation order are preserved. Ordinary field text uses the configured space-collapsing behavior. `@string`, `@preamble`, and comment entries have dedicated handling. [BibTeX and BibLaTeX](BibTeX) covers delimiter choices, field ordering, and optional sorting by key, author, year, or custom criteria.
 
 ```sh
 tift --diff references.bib
 tift references.bib
 ```
 
-Literal value contents remain protected. TeX project declaration scanning is skipped for `.bib` inputs. A field selected by a formatting skip directive preserves its complete entry.
+Inline verbatim text such as `\verb|a  b|` keeps its spaces inside a bibliography field. TeX project declaration scanning is skipped for `.bib` inputs. A field selected by a formatting skip directive preserves its complete entry.
 
 ## Whitespace and replacements
 

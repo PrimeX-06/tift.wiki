@@ -236,7 +236,7 @@ Coordinates, slash-separated records, and braced values remain together. Compact
 
 ## Forest and qtree trees
 
-Set `trees.mode` to `"expand"` to indent literal child subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps the authored tree layout.
+Set `trees.mode` to `"expand"` to indent literal child subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps existing tree line breaks. In a multiline Forest tree, nested nodes and conditional branches are indented at their structural depth.
 
 **tift.toml**
 
