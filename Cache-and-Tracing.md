@@ -26,6 +26,8 @@ Corrupt records, unavailable storage, or lock contention fall back to actual for
 
 ## Disabling storage
 
+Old cache entries are cleaned up automatically. To free space immediately, run `tift --clear-cache`. If you normally use a custom cache, select it explicitly: `tift --clear-cache --cache-dir PATH`.
+
 ```sh
 tift --no-cache --check .
 ```

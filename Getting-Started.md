@@ -2,7 +2,16 @@
 
 ## Install tift
 
-Choose the archive for your platform from [GitHub Releases](https://github.com/PrimeX-06/tift/releases). Windows and Linux archives target x86_64. On macOS, choose Apple Silicon or Intel. Extract the executable and add its directory to `PATH`. The release's `SHA256SUMS` file lists the archive checksums.
+Choose the executable for your platform from [GitHub Releases](https://github.com/PrimeX-06/tift/releases). The filenames include the version and target:
+
+| Platform | Target at the end of the filename |
+|---|---|
+| Windows x64 | `x86_64-pc-windows-msvc.exe` |
+| Linux x64 (glibc) | `x86_64-unknown-linux-gnu` |
+| macOS, Apple Silicon | `aarch64-apple-darwin` |
+| macOS, Intel | `x86_64-apple-darwin` |
+
+Compare the downloaded file's SHA-256 with its entry in `SHA256SUMS`. Rename the file to `tift.exe` on Windows or `tift` on Linux and macOS. On Linux and macOS, run `chmod +x tift`. Put the executable in a directory on your `PATH` and run `tift --version`.
 
 If you have Rust 1.99.1 or later and native build tools, you can install from crates.io.
 
@@ -46,4 +55,4 @@ Run `tift --show-config main.tex` to inspect the effective settings, then `tift 
 
 ## Update an installation
 
-For a downloaded executable, replace it with the archive for the desired release. For a Cargo installation, run `cargo install tift --locked --registry crates-io --force`. Check the result with `tift --version`.
+For a downloaded executable, repeat the installation steps with the new binary. For a Cargo installation, run `cargo install tift --locked --registry crates-io --force`. Check the result with `tift --version`.

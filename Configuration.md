@@ -1,5 +1,24 @@
 # Configuration reference
 
+## Document roots and source encodings
+
+**Experimental.** Use `[project]` in a project configuration. When tift loads personal (global) settings, it skips the entire section, including encodings, and warns on stderr once per contributing file. Other global settings still apply. A local config can extend personal settings and declare its own `[project]` section.
+
+```toml
+[project]
+mains = ["main.tex", "slides/talk.tex"]
+encoding = "UTF-8"
+
+[project.encodings]
+"archive/" = "GBK"
+"archive/japanese/" = "Shift_JIS"
+"archive/japanese/revised.tex" = "UTF-8"
+```
+
+`tift init` can generate `mains`. Each path is relative to the config that declares it, including in an `extend` chain. A `% !TeX root` comment wins even for an undeclared root. Otherwise a main owns itself; the first main that includes a chapter owns it. Unreachable files are independent. Omit `mains` to inherit it; `[]` clears it and restores automatic resolution. `project` is unavailable inside overrides.
+
+Encodings are optional and handwritten. A trailing `/` denotes a recursive directory rule; other paths select individual files. Priority is file header, exact file rule, explicit loader encoding, longest matching directory, project encoding, then normal detection. Files retain their encoding and BOM when rewritten. A named UTF-8 editor buffer with a project encoding rule stays UTF-8 on stdin/stdout. Use `--trace` to inspect the effective input encoding.
+
 Find the setting for the part of the source you want to change. Field names use kebab case. Run `tift --dump-config` to print the built-in settings as TOML, or `tift --show-config main.tex` to see the values used for a particular file. [Configuration setup](Configuration-Guide)
 
 | Task | Settings |
@@ -102,6 +121,8 @@ justification = "left"
 ```
 
 ## Prose and sentences
+
+Set `wrap.description-mode` for description items and `wrap.paragraph-mode` for paragraph and subparagraph headings. Choose `inline` to keep text beside the label or heading, `hanging` for a separate indented body, or `auto` for width-sensitive layout. Wrapped footnotes use block indentation.
 
 | Field | Default | Behavior |
 |---|---|---|
@@ -442,7 +463,7 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 | `format-filecontents` | `true` | Select the formatter for `filecontents` and `filecontents*` by the declared filename extension |
 | `separate-entries` | `true` | Leave a blank line between regular bibliography entries |
 | `compact-strings` | `false` | Group short literal `@string` assignments within `wrap.columns` |
-| `name-list-columns`, `related-columns`, `keyword-columns`, `concat-columns` | unset | Width thresholds for author/editor lists, related keys, keywords, and concatenated values, respectively |
+| `name-list-columns`, `related-columns`, `keyword-columns`, `concat-columns` | unset | Width thresholds for author/editor lists, related keys, keywords, and concatenated or literal text values, respectively |
 | `normalize` | `true` | Normalize assignment layout |
 | `name-case` | `"preserve"` | Preserve entry-type and field-name case; select `"lower"` or `"upper"` for uniform case |
 | `align-fields` | `true` | Align assignments when normalization is enabled |

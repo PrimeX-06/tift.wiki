@@ -194,6 +194,8 @@ x&=1\\longer&=a+b\\
 
 ### TikZ paths and nested loops
 
+Long PGF settings and TikZ or PGFPlots library lists can break at the column limit. For example, a long `\usetikzlibrary{...}` list can split between library names while leaving each name intact.
+
 Complete outer semicolons separate paths and nodes, and multiline paths receive continuation indentation. Each literal foreach loop adds a level; the following path returns to the picture level. Options, coordinates, and node text retain their ownership.
 
 **Input**

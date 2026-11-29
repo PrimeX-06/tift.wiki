@@ -6,7 +6,7 @@ Compile a configuration once and pass it with a source string and file kind to `
 
 ```toml
 [dependencies]
-tift = "0.2.1"
+tift = "0.2.3"
 ```
 
 ```rust

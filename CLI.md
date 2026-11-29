@@ -6,6 +6,14 @@ tift [OPTIONS] [PATHS]...
 
 Paths can name files and directories. With no paths, the current directory is scanned recursively for [supported file types](Supported-Syntax#file-types). Use one `-` input to read stdin. `--stdin-filename` supplies its file kind and path for configuration and overrides. TikZ source fragments use ordinary TeX formatting, including paths, loops, math, and project declarations.
 
+## Initialize a project
+
+**Experimental:** `tift init [DIRECTORY] [--no-cache]` discovers independent documents, adds missing roots to the project's `tift.toml`, and warms project analysis without formatting source files. An existing or inherited `project.mains` list (including `[]`) is preserved. The default directory is the current one. Use `--no-cache` for configuration only. A second run leaves an unchanged configuration untouched and reports cache hits per root. If no document is found, a new config contains only a comment.
+
+Discovery scans non-excluded `.tex`, `.ltx` and `.drv` files for a top-level `\documentclass` before `\begin{document}`. Comments, protected examples, macro bodies and conditional branches do not supply candidates. Each candidate's local input graph then identifies candidates included by another document. Only independent candidates remain. A top-level `main.tex` sorts first if it qualifies; the others sort by path. For a cycle with no independent root, or a class loaded through a custom macro, set `project.mains` explicitly.
+
+`\documentclass{standalone}` figures are omitted from automatic root lists when a regular document exists, even for unused figures or PDFs. In a figures-only directory, one standalone document becomes the root; a collection of several figures has no automatic root list. Handwritten `project.mains` always takes precedence. Literal `\includestandalone[...]{figures/plot}` references in TeX mode count as project members and keep the figure's preamble separate. Image and build modes do not import figure source; tift never runs an external build to resolve them.
+
 ## Input and output modes
 
 | Option | Behavior |
@@ -96,6 +104,7 @@ BibTeX normalization, sorting, column justification, algorithm2e, and expl3 sett
 | `--threads N`, `-j N` | Positive maximum parallel worker count |
 | `--no-cache` | Disable persistent result-cache reads and writes |
 | `--cache-dir PATH` | Set the cache directory relative to the current working directory |
+| `--clear-cache` | Clear the selected persistent cache and exit |
 | `--trace` | Show stage changes, byte counts, and timing on stderr |
 | `--trace-detail` | Also show changed text and structural/rule context |
 | `--quiet`, `-q` | Suppress summaries and warnings; errors remain visible |

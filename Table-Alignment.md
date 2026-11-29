@@ -84,6 +84,8 @@ Widths and placement arguments belong to the complete table header. For tabu, re
 
 ## Tabularray rules
 
+Wide `tabularray` header options can break at the configured column limit. Short headers can remain on the opening line.
+
 Inner keys apply in source order: `colspec`, `rowspec`, `columns`, `rows`, `cells`, and selected row, column, or cell rules. Later horizontal settings override earlier ones.
 
 ```tex

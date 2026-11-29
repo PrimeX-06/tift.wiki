@@ -11,10 +11,11 @@ File extensions are recognized without regard to letter case. Explicit files, di
 | Documents and drivers | `.tex`, `.ltx`, `.drv` |
 | TikZ fragments | `.tikz` |
 | Packages, definitions and font declarations | `.sty`, `.def`, `.cfg`, `.fd` |
-| Classes and class options | `.cls`, `.clo` |
+| Classes, class options and KOMA-Script letter options | `.cls`, `.clo`, `.lco` |
 | BibLaTeX styles, languages and data models | `.bbx`, `.cbx`, `.lbx`, `.dbx` |
 | Bibliography data | `.bib` |
 | Classic BibTeX styles | `.bst` |
+| MakeIndex styles | `.ist` (quoted strings retain spaces, escapes and line breaks) |
 | Documented TeX and font definitions | `.dtx`, `.fdd` |
 | Docstrip installation scripts | `.ins` |
 

@@ -10,7 +10,7 @@ A chapter may use an environment defined in a package loaded by `main.tex`. Poin
 
 The path is relative to the file containing the comment. Leading whitespace, case variations in `TEX root`, and quoted paths are accepted. Protected literal content does not select a root. Explicit root chains are followed; a self-reference terminates the chain. Missing roots, empty paths, and cycles between distinct roots produce errors.
 
-An unmarked chapter uses its own input context and supported sibling-list fallback. The CLI does not search the workspace for a parent main file. Editor stdin supports root comments through `--stdin-filename`, including a filename that has not been saved.
+For an unmarked chapter, declare document roots under `project.mains` or let `tift init` discover them (experimental). The first declared root that includes the chapter supplies its declarations. Without a declared owner, the chapter uses its own input context and supported sibling-list fallback. An explicit root comment takes priority. Editor stdin supports root comments through `--stdin-filename`, including a filename that has not been saved. [Root discovery](CLI) · [Multiple roots and input encodings](Configuration#document-roots-and-source-encodings)
 
 ## Local imports
 

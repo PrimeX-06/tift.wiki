@@ -28,7 +28,13 @@ tift --no-cache --threads 1 --check chapters/
 
 Measure several repeated runs and report a median. Small single-file CLI jobs include process loading, configuration discovery and dependency preparation, so their total latency can be dominated by startup. A library benchmark can reuse `CompiledConfig` and measure `format` calls with file reads outside the timed interval. Record the compiler, release options, CPU, input sizes and whether cache or worker threads were enabled.
 
-The [OpenAI math corpus benchmark](https://github.com/PrimeX-06/tift/blob/v0.2.1/performance/openai_math.py) can also check repeatability. Add `--verify-idempotence` to format the temporary corpus and check it again. The report separates parse, formatting, and file-operation errors and counts files that would change on the second pass.
+To reproduce the [published timings](https://github.com/PrimeX-06/tift/blob/v0.2.3/README.md#performance), run the [authored-works benchmark](https://github.com/PrimeX-06/tift/blob/v0.2.3/performance/authored_works.py) from the checkout:
+
+```sh
+python performance/authored_works.py --mode formal --tift /path/to/tift
+```
+
+Formal mode checks 14 workloads from 13 pinned repositories with one worker. It verifies the inputs, warms up each workload once, and measures seven passes. Source downloads stay outside the timer. Use `--report` with a new path outside the checkout to save the individual samples.
 
 English and CJK documents use the same pipeline. Display-column calculation matters for mixed-width text, tables and wrapping; use `alignment.width = "display"` when terminal display width is the desired measure. A benchmark should keep settings and source files identical across versions, include both language groups, and report any retained or failed inputs separately from successful formatting throughput.
 

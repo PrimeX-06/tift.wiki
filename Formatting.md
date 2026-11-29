@@ -33,6 +33,8 @@ Enable `sentences.enabled` to start sentences on separate source lines. Enable `
 
 ## Command arguments
 
+Long class and package options, `enumitem` settings and `tcolorbox` options can expand at the column limit. Long author lists can break at `\and`. Frame titles stay on the opening line, and a trailing `%` can preserve an intentional break before a recognized argument.
+
 Long option lists can break at outer commas. For example, tift can put the width and height options of `\includegraphics` on separate lines while keeping the filename together. Commas in a braced value and the body of a PGF `/.code` handler stay inside their original key.
 
 ```toml

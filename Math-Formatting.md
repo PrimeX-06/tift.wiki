@@ -41,7 +41,7 @@ With the default `alignment.justification = "columns"`, `align`, `aligned`, `ali
 \end{align}
 ```
 
-Trailing equation labels align within `wrap.columns`. Set `alignment.align-equation-labels = false` to leave the label next to its formula.
+Trailing `\label`, `\tag`, `\tag*`, `\notag` and `\nonumber` align within `wrap.columns`. Set `alignment.align-equation-labels = false` to leave them next to the formula. Equation wrapping accounts for alignment padding and the row ending. In aligned displays, inter-equation text occupies its own line; comments between rows preserve the column layout.
 
 ## Display line breaks
 
