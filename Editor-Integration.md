@@ -10,7 +10,7 @@ Formatted text goes to stdout and diagnostics to stderr. The virtual path may re
 
 ## Visual Studio Code
 
-The tift extension supports document formatting, selection formatting, and format on save for LaTeX and BibTeX. [Install the extension and set the default formatter](VS-Code)
+Use the tift extension for document formatting, selection formatting, and format on save. LaTeX Workshop can still compile and preview documents, and its formatter adapter remains available for existing setups. [Recommended extension setup](VS-Code) · [LaTeX Workshop fallback](VS-Code#latex-workshop-fallback)
 
 ## Neovim / Conform
 

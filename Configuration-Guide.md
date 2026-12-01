@@ -178,4 +178,4 @@ The command writes TOML to stdout and does not read the current project configur
 
 ## Configuration in VS Code
 
-LaTeX Workshop creates its formatting file in the document directory. Project settings apply there, while path-specific overrides see the temporary filename. For workspace JSON and an explicit `--config` path, see [VS Code project formatting rules](VS-Code#project-formatting-rules).
+The tift extension resolves project settings and filename overrides using the actual document path. If you format through LaTeX Workshop's adapter, project settings apply from the document directory and filename overrides match the temporary filename. [Extension configuration](VS-Code#executable-and-configuration) · [LaTeX Workshop project rules](VS-Code#project-formatting-rules)
