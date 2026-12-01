@@ -10,7 +10,7 @@ For linker errors, install the platform's native build tools. To select the mini
 
 `wrap.columns` and `--wrap-width` set the column budget. Enable prose wrapping with `wrap.mode = "wrap"` / `--wrap` to retain old line boundaries, or `wrap.mode = "rewrap"` / `--rewrap` to join old lines before wrapping. Inline math, literals, or unsupported arguments may exceed the target width. Displayed formulas use the width independently while `[math] enabled = true`.
 
-Argument layout needs `arguments.columns`, an active wrap width, or `mode = "expand"`. A preserved named rule overrides automatic expansion.
+Built-in key lists such as `\pgfkeys` use `wrap.columns`. For other selected arguments, enable prose wrapping to apply the shared width or use `mode = "expand"` to request multiline layout. A preserved named rule overrides automatic expansion.
 
 ## The expected configuration is missing
 
@@ -18,7 +18,7 @@ Run `tift --show-config main.tex` to inspect configuration sources and matching 
 
 Paths and patterns are relative to the configuration declaring them. Arrays replace inherited arrays. Command-line options take precedence. Use `--config PATH` for explicit selection or `--no-config` for defaults.
 
-Generate a starting file with `tift --dump-config > tift.toml`. Field names are exact and unknown fields are rejected. Width settings use `wrap.columns` and `arguments.columns`; text-stage settings use `wrap.stage` and `sentences.stage`. The [configuration reference](Configuration) lists the accepted names and values.
+Generate a starting file with `tift --dump-config > tift.toml`. Field names are exact and unknown fields are rejected. Layout uses `wrap.columns`. Text-stage settings use `wrap.stage` and `sentences.stage`. The [configuration reference](Configuration) lists the accepted names and values.
 
 ## A chapter's custom environment is misread
 

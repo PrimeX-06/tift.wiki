@@ -4,7 +4,7 @@ Run `tift --diff main.tex` to preview a document with its project settings. With
 
 ## Document structure
 
-A nested environment normally adds four spaces. The `document` body stays at the base level. Inside a list, continuation lines sit one level deeper than the item, so you can see which lines belong to it.
+A nested environment normally adds two spaces. The `document` body stays at the base level. Inside a list, continuation lines sit one level deeper than the item, so you can see which lines belong to it.
 
 To use two spaces throughout a document, set `indent.width = 2`. To change just one environment, give it a named rule. For example, this setting narrows the indentation inside a quotation while nested lists continue to use the project width.
 

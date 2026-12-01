@@ -70,7 +70,7 @@ Modifiers remain attached to their logical columns. Dynamic or unsupported speci
 
 Numeric `S` and `D` columns can align decimal points, including values with uncertainties or exponents. Set `alignment.align-decimals = false` to use ordinary cell justification. When a long table contains several sections, `alignment.align-by-section = true` measures each section separately at recognized rules such as `\midrule`.
 
-To fold wide source rows at outer cell boundaries, set `alignment.row-wrap-columns` to a positive column budget. A cell containing a nested environment stays together. [Alignment settings](Configuration#alignment)
+Enable `alignment.wrap-rows` to fold wide source rows at outer cell boundaries using `wrap.columns`. A cell containing a nested environment stays together. [Alignment settings](Configuration#alignment)
 
 ## Recognized specifications
 

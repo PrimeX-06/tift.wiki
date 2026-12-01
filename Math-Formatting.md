@@ -56,13 +56,12 @@ Use `math.wrap` to choose how eligible display bodies handle line breaks:
 ```toml
 [math]
 wrap = "break"
-columns = 88 # Omit to inherit wrap.columns.
 break-priority = ["relation", "additive"]
 ```
 
 `break-priority` orders operator classes from highest to lowest preference, with the latest fitting position chosen within each class. Supported classes are `relation`, `additive`, `multiplicative`, and `binary`. Unlisted classes follow the listed classes. With the default empty array, tift prefers a break between complete equations or inequalities when they fit. Constructed control sequences and sized `\hbox` expressions stay together. Repeated classes are rejected.
 
-With `math.wrap = "break"`, long single-formula displays use `math.columns`, falling back to `wrap.columns`, independently of prose wrapping. Eligible top-level binary operators and relations provide breaks before the operator. Inline formulas, unary operators, parenthesized subexpressions, scripts, fractions, and other structural atoms stay together. `\cdot` stays with its multiplicative term under the default policy; an explicit `multiplicative` preference enables a break before it. `\mid` protects its following condition relations.
+With `math.wrap = "break"`, long single-formula displays use `wrap.columns` even when prose line breaks are preserved. Eligible top-level binary operators and relations provide breaks before the operator. Inline formulas, unary operators, parenthesized subexpressions, scripts, fractions, and other structural atoms stay together. `\cdot` stays with its multiplicative term under the default policy. An explicit `multiplicative` preference enables a break before it. `\mid` protects its following condition relations.
 
 Display body indentation follows `indent.rules.displayMath`, `indent.rules.'$$'`, or the corresponding environment rule such as `indent.rules.equation`. Comments, explicit row breaks, protected source, and incomplete sized-delimiter pairs retain their necessary boundaries. Atomic expressions can exceed the configured width.
 

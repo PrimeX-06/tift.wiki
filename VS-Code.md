@@ -1,83 +1,43 @@
-# VS Code and LaTeX Workshop
+# tift for VS Code
 
-Use tift through LaTeX Workshop's configurable `latexindent` adapter. The adapter runs tift on a temporary copy of the editor document and reads formatted text from stdout.
+The tift extension formats LaTeX and BibTeX documents and selections in a trusted VS Code workspace. The first release includes tift 0.2.4 for Windows x64, Linux x64 (glibc), and both Intel and Apple Silicon Macs. Use VS Code 1.110 or later.
 
-## Install and select the executable
+## Install
 
-Install tift and the LaTeX Workshop extension. Open your project folder in VS Code and run `tift --version` in its integrated terminal. Restart VS Code after changing `PATH` so the extension can find the executable. [Install tift](Getting-Started) · [Install LaTeX Workshop](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop)
-
-If the extension needs an absolute path on Windows, run `(Get-Command tift).Source` in PowerShell. Use forward slashes in the JSON path, for example `"C:/Tools/tift/tift.exe"`.
+Download the matching `.vsix` from the [extension releases](https://github.com/PrimeX-06/tift-vscode/releases/latest). In VS Code, run **Extensions: Install from VSIX…** and select the file. Open a `.tex` or `.bib` file, run **Format Document With… → Configure Default Formatter**, and choose **tift**. LaTeX Workshop can still compile and preview your document.
 
 ## Workspace settings
 
-Run **Preferences: Open Workspace Settings (JSON)** from the command palette: **Ctrl+Shift+P** on Windows/Linux or **Cmd+Shift+P** on macOS. Merge the following into `.vscode/settings.json`, preserving other project settings:
+Run **Preferences: Open Workspace Settings (JSON)** and merge these settings to format both file types on save.
 
 ```json
 {
-    "latex-workshop.formatting.latex": "latexindent",
-    "latex-workshop.formatting.latexindent.path": "tift",
-    "latex-workshop.formatting.latexindent.args": [
-        "--print",
-        "%TMPFILE%"
-    ],
-    "[latex]": {
-        "editor.defaultFormatter": "James-Yu.latex-workshop",
-        "editor.formatOnSave": true
-    }
+  "[latex]": {
+    "editor.defaultFormatter": "primex06.tift-vscode",
+    "editor.formatOnSave": true
+  },
+  "[bibtex]": {
+    "editor.defaultFormatter": "primex06.tift-vscode",
+    "editor.formatOnSave": true
+  }
 }
 ```
 
-| Setting | Purpose |
-|---|---|
-| `latex-workshop.formatting.latex` | Select the configurable `latexindent` adapter |
-| `latex-workshop.formatting.latexindent.path` | Select the tift executable |
-| `latex-workshop.formatting.latexindent.args` | Replace adapter defaults with tift arguments |
-| `%TMPFILE%` | Supply the temporary source file created by the extension |
-| `--print` | Return formatted text through stdout |
-| `[latex].editor.defaultFormatter` | Use LaTeX Workshop for LaTeX buffers |
-| `[latex].editor.formatOnSave` | Format `.tex` documents when saving |
+For manual formatting, set `editor.formatOnSave` to `false` and run **Format Document** or **Format Selection**. Selection formatting uses the whole document as context.
 
-Current settings use the `latex-workshop.formatting.latexindent.*` prefix. Older `latex-workshop.latexindent.*` names are deprecated.
+## Executable and configuration
 
-## Format a document
+The extension uses `tift.executablePath` when set. Otherwise it looks for `tift` on `PATH`, then uses its bundled executable. Set `tift.executablePath` to an absolute path if you want to select a specific CLI version.
 
-1. Open a `.tex` document and confirm the language mode is **LaTeX** in the status bar.
-2. Run **Format Document** from the command palette, or press **Shift+Alt+F** on Windows/Linux or **Shift+Option+F** on macOS.
-3. If VS Code asks for a provider, choose **LaTeX Workshop**.
-4. Save the document. With the example configuration, saving also runs formatting.
-
-For manual formatting, set `editor.formatOnSave` to `false`. Formatting updates the editor buffer; ordinary saving writes it to the source file. tift's `--print` mode retains the adapter's temporary input.
-
-## Project formatting rules
-
-Place `tift.toml` beside the main document to share a style between the editor and CLI. LaTeX Workshop creates its temporary file in the document directory, so normal configuration discovery starts there. Filename-specific overrides see the temporary name. [Project configuration](Configuration-Guide)
-
-For a chapter that uses declarations from the main document, include a root comment such as `% !TEX root = ../main.tex`. The path is relative to the chapter. [Project context](Project-Context)
-
-For an explicit shared configuration, use `--config` with an absolute path:
-
-```json
-[
-    "--print",
-    "--config", "C:/Projects/paper/tift.toml",
-    "%TMPFILE%"
-]
-```
+The extension passes the document's actual filename to tift, so `tift.toml`, filename overrides, and `% !TEX root` resolve from that file. Project and global TOML entries override editor preferences key by key. Use **Tift: Show Effective Configuration** to inspect the values for the active file. [Project configuration](Configuration-Guide) · [Project context](Project-Context)
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| Executable not found or `ENOENT` | Verify `tift --version` in the VS Code terminal, restart after changing `PATH`, or set an absolute executable path |
-| Wrong formatter selected | Set `[latex].editor.defaultFormatter`, then use **Format Document With...** and select LaTeX Workshop |
-| Unknown command-line option | Replace the entire adapter `args` array with `--print` and `%TMPFILE%`, then add supported tift flags |
-| Formatting unavailable | Confirm the buffer's language mode is LaTeX and LaTeX Workshop is enabled |
-| Prose width unchanged | Enable `--wrap` or `wrap.mode = "wrap"`; a width setting alone preserves prose boundaries |
-| Unexpected configuration | Run `tift --show-config path/to/main.tex`; inspect nearest `tift.toml`, inheritance, overrides, and CLI flags |
-| Chapter custom syntax misread | Check its `% !TEX root` path and local declaration imports |
-| Save does not format | Check `[latex].editor.formatOnSave`, the selected formatter, and the LaTeX Workshop output log |
-| Docker adapter runs a different executable | Local tift integration uses `latex-workshop.docker.enabled = false`; this setting also controls LaTeX Workshop's Docker build integration |
+| Formatting is unavailable | Verify workspace trust and the language mode, then select **tift** as the default formatter. |
+| An unexpected CLI version runs | Check `tift.executablePath` and your `PATH`. Restart VS Code after changing `PATH`. |
+| Prose keeps its original line breaks | Enable `wrap.mode = "wrap"` in `tift.toml` or set `tift.format.wrapMode`. |
+| A chapter's syntax is misread | Check the root path in `% !TEX root` and the project's declarations. |
 
-Open **View: Toggle Output** and select **LaTeX Workshop** to inspect executable and formatting diagnostics. Reproduce source behavior in the terminal with `tift --diff path/to/main.tex` or `tift --trace-detail --print path/to/main.tex`.
-
-TeX engines support LaTeX Workshop's document-building features. Source formatting uses the tift executable. Use [formatting controls](Supported-Syntax#formatting-controls) for source regions that require literal preservation.
+Run **Tift: Show Output** for diagnostics and enable `tift.trace` for stage details. For all editor settings and commands, see the [extension repository](https://github.com/PrimeX-06/tift-vscode).

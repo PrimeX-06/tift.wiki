@@ -21,6 +21,21 @@ Encodings are optional and handwritten. A trailing `/` denotes a recursive direc
 
 Find the setting for the part of the source you want to change. Field names use kebab case. Run `tift --dump-config` to print the built-in settings as TOML, or `tift --show-config main.tex` to see the values used for a particular file. [Configuration setup](Configuration-Guide)
 
+## Upgrading to 0.2.4
+
+Set `wrap.columns` to the width you want to share across layout features. Move any `columns` setting under `[arguments]`, `[arguments.rules.<name>]`, `[math]`, or `[trees]` to `[wrap]`. Replace numeric settings for alignment rows, TikZ paths, and BibTeX lists with their corresponding switches:
+
+| Previous field | Switch to enable |
+|---|---|
+| `alignment.row-wrap-columns` | `alignment.wrap-rows` |
+| `breaks.tikz-path-columns` | `breaks.tikz-paths` |
+| `bibtex.name-list-columns` | `bibtex.wrap-name-lists` |
+| `bibtex.related-columns` | `bibtex.wrap-related-lists` |
+| `bibtex.keyword-columns` | `bibtex.wrap-keyword-lists` |
+| `bibtex.concat-columns` | `bibtex.wrap-values` |
+
+To retain four-space indentation or separate `@string` definitions, set `indent.width = 4` or `bibtex.compact-strings = false` explicitly.
+
 | Task | Settings |
 |---|---|
 | Format document text | [Indentation](#indentation) · [Prose and sentences](#prose-and-sentences) · [Comments](#comments) |
@@ -36,7 +51,7 @@ Find the setting for the part of the source you want to change. Field names use 
 | Field | Default | Behavior |
 |---|---|---|
 | `indent.style` | `"spaces"` | `"spaces"` or `"tabs"` |
-| `indent.width` | `4` | Spaces per level; valid range is 1–256 |
+| `indent.width` | `2` | Spaces per level; valid range is 1–256 |
 | `indent.preamble` | `false` | Format structural indentation inside the preamble |
 | `indent.maximum` | unset | Limit total indentation columns; tabs count as `indent.width` |
 | `indent.categories.<category>` | category defaults | Indentation rule for a structural category |
@@ -55,7 +70,7 @@ TikZ paths use `tikz-path` for continuation indentation and structural break set
 
 Recognized `\foreach` loops use category `loop` and name `foreach`. Each loop adds one level, including consecutive nested loop headers. Its paired brace body shares the loop's indentation unit. `indent.rules.foreach` takes precedence over `indent.categories.loop`; `additional = false` suppresses the loop's extra level.
 
-TikZ `\foreach` data lists use `arguments.foreach-lists`. The default `"preserve"` retains their authored layout; `"auto"` expands lists exceeding `arguments.columns` or the inherited `wrap.columns`; `"expand"` puts literal records on separate lines. Slash-separated records, tuples, grouped values, and compact ranges retain their boundaries. See [TikZ loop examples](Formatting-Examples#foreach-data-lists).
+TikZ `\foreach` data lists use `arguments.foreach-lists`. The default `"preserve"` retains their authored layout. `"auto"` expands lists exceeding `wrap.columns`. `"expand"` puts literal records on separate lines. Slash-separated records, tuples, grouped values, and compact ranges retain their boundaries. See [TikZ loop examples](Formatting-Examples#foreach-data-lists).
 
 ## Alignment
 
@@ -76,7 +91,7 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `align-equation-labels` | `true` | Align trailing labels in supported equation environments within `wrap.columns` |
 | `align-decimals` | `true` | Align decimal mantissas in supported numeric columns |
 | `align-by-section` | `false` | Measure table sections independently |
-| `row-wrap-columns` | unset | Fold wide table rows at outer cell boundaries |
+| `wrap-rows` | `false` | Fold wide table rows at outer cell boundaries using `wrap.columns` |
 | `tikzcd-arrows` | `false` | Put outgoing arrows of a diagram node on separate lines |
 | `align-row-breaks` | `true` | Align row terminators |
 | `align-last-row-break` | `true` | Include the final row terminator |
@@ -128,7 +143,7 @@ Set `wrap.description-mode` for description items and `wrap.paragraph-mode` for 
 |---|---|---|
 | `wrap.align-description` | `false` | Align description bodies and their continuation lines |
 | `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, overflow carry `"stable"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
-| `wrap.columns` | `80` | Target width, including indentation |
+| `wrap.columns` | `88` | Shared layout width, including indentation |
 | `wrap.prefer-sentence-ends` | `true` | On overflow, prefer a nearby sentence ending, then a Chinese comma, semicolon, or colon |
 | `wrap.keep-reference-names` | `true` | Keep a reference name such as `Figure` with the following literal `\ref` |
 | `wrap.keep-number-units` | `true` | Keep plain quantities such as `250 ms` and `37 °C` together |
@@ -173,7 +188,6 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | Field | Default | Behavior |
 |---|---|---|
 | `arguments.mode` | `"auto"` | `"auto"`, `"preserve"`, or explicit `"expand"` |
-| `arguments.columns` | unset | Positive display-column budget, including indentation and surrounding source |
 | `arguments.commands` | `pgfkeys`, `tikzset`, `pgfplotsset`, common package key-setting commands, and expl3 key lists | Selected command names without a backslash |
 | `arguments.split-commas` | `true` | Expand at commas owned by the selected argument |
 | `arguments.split-equals` | `false` | Allow a break after the first top-level equals in an item |
@@ -184,20 +198,22 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | `arguments.rules.<name>.argument` | `0` | Zero-based brace argument index, below 256 |
 | `arguments.rules.<name>.optional-argument` | unset | Select a zero-based optional bracket argument instead, below 256; requires a known signature or explicit optional syntax |
 
-Named rules also accept `mode`, `columns`, `split-commas`, `split-equals`, and `align-equals` as overrides. A named rule selects its command even when absent from `commands`. Width precedence is the named rule, `arguments.columns`, then `wrap.columns` when `wrap.mode` is `"wrap"` or `"rewrap"`. `wrap.columns` or `--wrap-width` alone does not activate ordinary argument expansion. `auto` without a width retains existing line boundaries; `align-equals` can align existing multiline assignments. `preserve` always retains layout. `expand` explicitly selects multiline layout without needing a width.
+Named rules also accept `mode`, `split-commas`, `split-equals`, and `align-equals` as overrides. A named rule selects its command even when absent from `commands`. Built-in key lists such as `\pgfkeys` and package options use `wrap.columns`. For other selected arguments, `wrap`, `stable`, and `rewrap` enable width-based expansion. `align-equals` can align existing multiline assignments. `preserve` retains layout. `expand` explicitly selects multiline layout.
 
 See [aligning key/value assignments](Formatting-Examples#aligning-keyvalue-assignments) for input and output using `align-equals`.
 
-With `wrap` or `rewrap`, `includegraphics` and its starred form use their first optional argument as an automatic key/value layout target. The source-line budget inherits `wrap.columns` and includes the command prefix and text after the selected group; calls whose existing lines fit retain their layout. Filenames retain their content. Explicit rules replace the automatic selection: include `optional-argument = 0` when overriding option width or forcing option expansion. A `preserve` rule disables automatic expansion. Nested selected command arguments are laid out from the inside out, retaining each command's own mode, width and protected ranges. Explicit `expand` requires an available comma or enabled equals break; indivisible single items retain their layout.
+With `wrap`, `stable`, or `rewrap`, `includegraphics` and its starred form use their first optional argument as an automatic key/value layout target. The budget includes the command prefix and text after the selected group. Filenames retain their content. To select the option group in an explicit rule, set `optional-argument = 0`. A `preserve` rule disables automatic expansion. Nested selected command arguments are laid out from the inside out. Explicit `expand` requires an available comma or enabled equals break. Indivisible items retain their layout.
 
 ```toml
+[wrap]
+mode = "wrap"
+columns = 60
+
 [arguments]
-columns = 88
 split-equals = true
 
 [arguments.rules.customkeys]
 argument = 1
-columns = 60
 ```
 
 At 25 columns, `\pgfkeys{alpha={one}, beta={two}, gamma={three}}` becomes:
@@ -222,7 +238,7 @@ Tight generated boundaries use `%` to preserve TeX token spacing. Empty comments
 | `breaks.pgfplots-named-tables` | `true` | Align existing rows of literal named `\pgfplotstableread` tables |
 | `breaks.pgfplots-coordinates` | `false` | Put literal plot coordinates on separate lines |
 | `breaks.split-cmidrules` | `false` | Keep consecutive same-row `\cmidrule` commands together. Enable for one rule per line. |
-| `breaks.tikz-path-columns` | unset | Split long drawing paths at the selected column budget |
+| `breaks.tikz-paths` | `false` | Split long drawing paths using `wrap.columns` |
 
 
 `breaks.enabled` defaults to `true`. Ordinary environments use `body = "line"`, `end = "line"`, and `row = "line"`. Their default begin placement follows structure: known block environments start a source line, and box environments such as `tabular` and `minipage` start a line inside block containers such as `table` and `figure`. Math fragments, command arguments, alignment cells, unknown environments, and locally redefined environments keep their external adjacency. Eligible following captions start a source line; other `after` boundaries are preserved. `row` applies after complete top-level `\\` and `\tabularnewline` terminators, including their star and `[spacing]` modifiers. Brace groups retain their internal row layout, while nested explicit environments use their own row rule. The `document` environment preserves rows by default, as does text outside environments. Loops and table rules use the defaults described below; other structural categories have no built-in boundary changes. Rules live in `breaks.categories.<category>` and `breaks.rules.<name>`. A name rule takes precedence over its category; an explicit category rule takes precedence over built-in defaults. Each selected rule supplies its own boundary values, with unspecified values set to `"preserve"`.
@@ -462,8 +478,8 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 |---|---|---|
 | `format-filecontents` | `true` | Select the formatter for `filecontents` and `filecontents*` by the declared filename extension |
 | `separate-entries` | `true` | Leave a blank line between regular bibliography entries |
-| `compact-strings` | `false` | Group short literal `@string` assignments within `wrap.columns` |
-| `name-list-columns`, `related-columns`, `keyword-columns`, `concat-columns` | unset | Width thresholds for author/editor lists, related keys, keywords, and concatenated or literal text values, respectively |
+| `compact-strings` | `true` | Group short literal `@string` assignments within `wrap.columns` |
+| `wrap-name-lists`, `wrap-related-lists`, `wrap-keyword-lists`, `wrap-values` | `false` | Wrap author/editor lists, related keys, keywords, or concatenated and literal text values at `wrap.columns` |
 | `normalize` | `true` | Normalize assignment layout |
 | `name-case` | `"preserve"` | Preserve entry-type and field-name case; select `"lower"` or `"upper"` for uniform case |
 | `align-fields` | `true` | Align assignments when normalization is enabled |
@@ -491,22 +507,21 @@ For optional metadata edits, enable `bibtex.cleanup.enabled` and choose individu
 | `math.enabled` | `true` | Enable mathematical layout |
 | `math.spacing` | `true` | Normalize horizontal whitespace independently of wrapping |
 | `math.wrap` | `"break"` | `"preserve"`, `"single-line"`, or width-based `"break"` |
-| `math.columns` | unset | Formula width; omission inherits `wrap.columns` |
 | `math.break-priority` | `[]` | Highest-first operator classes: `relation`, `additive`, `multiplicative`, `binary`; the default prefers breaks between complete equations or inequalities when they fit |
 
-`math.columns` accepts values from 1 through 1,000,000. `math.break-priority` rejects repeated classes.
+`math.break-priority` rejects repeated classes.
 
 The native math stage applies to eligible formulas in ordinary TeX, style, class, `.dtx`, and `.ins` files. Code layout preserves math as complete units while laying out surrounding statements; the separate math pass then controls their internal formatting. DTX documentation formulas are processed before prose wrapping. INS preambles and postambles remain literal generated-file data. Protected regions retain their contents.
 
-Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer equation alignment continue to follow their own settings. Long single-formula displays use `math.columns`, falling back to `wrap.columns`; display indentation follows the corresponding named indentation rules. Known binary and relation gaps are normalized and script attachment gaps are tightened. Slash and paired-parenthesis interior gaps are preserved when both sides contain a space; one-sided gaps are removed. Repeated same-line math spaces collapse to one. Script control-word operator gaps retain their authored spacing. See [formula formatting](Math-Formatting) for examples.
+Set `[math] enabled = false` to retain formula-internal spacing and line breaks. Ordinary TeX indentation and outer equation alignment continue to follow their own settings. Long single-formula displays use `wrap.columns` and follow the corresponding named indentation rules. Known binary and relation gaps are normalized and script attachment gaps are tightened. Slash and paired-parenthesis interior gaps are preserved when both sides contain a space. One-sided gaps are removed. Repeated same-line math spaces collapse to one. Script control-word operator gaps retain their authored spacing. See [formula formatting](Math-Formatting) for examples.
 
 ## Tree source layout
 
 `trees.dirtree = true` indents existing directory records by their numeric levels.
 
-`[trees] mode = "expand"` indents child bracket subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps existing tree line breaks and indents nested Forest nodes and conditional branches at their structural depth. `"auto"` expands trees that exceed `trees.columns`, or `wrap.columns` when omitted. `forest = false` or `qtree = false` disables one dialect. Labels, options and braced contents remain literal; ambiguous optional syntax and deferred `\node`/`\edge` declarations retain their source layout. Leaves remain compact.
+`[trees] mode = "expand"` indents child bracket subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps existing tree line breaks and indents nested Forest nodes and conditional branches at their structural depth. `"auto"` expands trees that exceed `wrap.columns`. `forest = false` or `qtree = false` disables one dialect. Labels, options and braced contents remain literal. Ambiguous optional syntax and deferred `\node`/`\edge` declarations retain their source layout. Leaves remain compact.
 
-`trees.columns` accepts values from 1 through 1,000,000. See the [forest and qtree examples](Formatting-Examples#forest-and-qtree-trees) for input and output.
+See the [forest and qtree examples](Formatting-Examples#forest-and-qtree-trees) for input and output.
 
 ## File selection and inheritance
 

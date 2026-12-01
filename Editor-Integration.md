@@ -1,6 +1,6 @@
 # Editor and repository integration
 
-Install tift on `PATH` before configuring an editor. Whole-document stdin with the actual document path provides file-kind selection, configuration discovery, overrides, and root-comment context:
+The VS Code extension includes the formatter. For other editors, install tift on `PATH`. Whole-document stdin with the actual document path provides file-kind selection, configuration discovery, overrides, and root-comment context.
 
 ```sh
 tift - --stdin-filename /path/to/main.tex
@@ -8,9 +8,9 @@ tift - --stdin-filename /path/to/main.tex
 
 Formatted text goes to stdout and diagnostics to stderr. The virtual path may refer to an unsaved file.
 
-## Visual Studio Code and LaTeX Workshop
+## Visual Studio Code
 
-Select LaTeX Workshop as the document formatter and point its latexindent adapter at `tift`. The adapter calls `tift --print` with a temporary file in the document directory. [Copyable workspace settings and format-on-save instructions](VS-Code#workspace-settings)
+The tift extension supports document formatting, selection formatting, and format on save for LaTeX and BibTeX. [Install the extension and set the default formatter](VS-Code)
 
 ## Neovim / Conform
 
@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.1
       - name: Install tift
-        run: cargo install tift --version 0.2.3 --locked --registry crates-io
+        run: cargo install tift --version 0.2.4 --locked --registry crates-io
       - name: Check formatting
         run: tift --no-cache --check .
 ```

@@ -54,7 +54,7 @@ Directive types such as `@string`, `@preamble`, and `@comment` follow the same n
 
 ### Value expressions
 
-Set `bibtex.concat-columns` to wrap long literal text fields at word boundaries. Protected groups and identifiers stay together. With URL cleanup enabled, a plain DOI resolver URL in the `doi` field becomes the DOI identifier.
+Enable `bibtex.wrap-values` to wrap long literal text fields at word boundaries using `wrap.columns`. Protected groups and identifiers stay together. With URL cleanup enabled, a plain DOI resolver URL in the `doi` field becomes the DOI identifier.
 
 By default, tift collapses repeated spaces in ordinary field text. It preserves spaces inside inline verbatim code such as `\verb|a  b|` and in literal fields such as `url` and `doi`. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
 

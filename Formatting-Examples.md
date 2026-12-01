@@ -8,11 +8,14 @@ Run `tift --print input.tex` to try an example, or use `input.bib` for bibliogra
 
 ### Nested indentation and list rules
 
-The global indentation unit is four spaces. A named quote rule uses two spaces for that wrapper, while nested lists and item continuations keep their own structural levels.
+This example uses four spaces per level and sets a two-space rule for `quote`. Nested lists and item continuations keep their own structural levels.
 
 **tift.toml**
 
 ```toml
+[indent]
+width = 4
+
 [indent.rules.quote]
 width = 2
 ```
@@ -231,7 +234,7 @@ Complete outer semicolons separate paths and nodes, and multiline paths receive 
 
 ### Foreach data lists
 
-Set `arguments.foreach-lists` to `"expand"` to put each literal record on its own line. The default `"preserve"` keeps the list's authored layout. `"auto"` expands lists exceeding `arguments.columns`, falling back to `wrap.columns`.
+Set `arguments.foreach-lists` to `"expand"` to put each literal record on its own line. The default `"preserve"` keeps the list's authored layout. `"auto"` expands lists exceeding `wrap.columns`.
 
 **tift.toml**
 
@@ -312,7 +315,7 @@ mode = "expand"
 \end{forest}
 ```
 
-`mode = "auto"` expands trees exceeding `trees.columns`, or `wrap.columns` when the tree width is omitted. `forest = false` or `qtree = false` disables the corresponding dialect. Labels, options, braced contents, and leaves retain their contents. Ambiguous syntax and deferred `\node` or `\edge` declarations retain their source layout.
+`mode = "auto"` expands trees exceeding `wrap.columns`. `forest = false` or `qtree = false` disables the corresponding dialect. Labels, options, braced contents, and leaves retain their contents. Ambiguous syntax and deferred `\node` or `\edge` declarations retain their source layout.
 
 ## Command arguments
 

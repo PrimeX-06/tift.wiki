@@ -2,6 +2,8 @@
 
 ## Install tift
 
+For formatting in VS Code, start with the [tift extension](VS-Code). It includes the executable for supported platforms.
+
 Choose the executable for your platform from [GitHub Releases](https://github.com/PrimeX-06/tift/releases). The filenames include the version and target:
 
 | Platform | Target at the end of the filename |
@@ -40,15 +42,11 @@ A clean check exits with status 0. A formatting difference gives `--diff` and `-
 
 ## Set your project style
 
-Built-in defaults use four spaces per indentation level and keep existing prose breaks. For two-space indentation and paragraphs reflowed to 88 columns, save this as `tift.toml` beside `main.tex`.
+Built-in defaults use two spaces per indentation level and keep existing prose breaks. To reflow paragraphs at 88 columns, save this as `tift.toml` beside `main.tex`.
 
 ```toml
-[indent]
-width = 2
-
 [wrap]
 mode = "rewrap"
-columns = 88
 ```
 
 Run `tift --show-config main.tex` to inspect the effective settings, then `tift --diff main.tex` to preview the result. [Configuration setup](Configuration-Guide) · [Formatting examples](Formatting-Examples)
