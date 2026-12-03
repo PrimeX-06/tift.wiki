@@ -48,6 +48,8 @@ To preview the staged and unstaged edits to your paper, run `tift --diff --chang
 
 ## File encodings
 
+Use `tift --encoding GBK chapter.tex` to override magic comments and project settings for the selected inputs, including stdin. Imports opened only for context keep their own encodings.
+
 Files and stdin use UTF-8 by default. To select another encoding, put an encoding magic comment in the initial comment block, within the first 20 physical lines:
 
 ```tex
@@ -60,13 +62,13 @@ Bibliographies can also use the JabRef-style declaration:
 % Encoding: latin1
 ```
 
-Comment keywords and encoding labels are case insensitive. Common labels include `UTF-8`, `latin1`, `latin2`, `latin9`, `cp1251`, `cp1252`, `GBK`, `GB18030`, `Big5`, and `Shift_JIS`. The TeXworks label `UTF-8 Unicode` is accepted. UTF-16 requires both a BOM and an explicit UTF-16 encoding comment. UTF-8 BOMs are preserved.
+Comment keywords and encoding labels are case insensitive. Common labels include `UTF-8`, `latin1`, `latin2`, `latin9`, `cp1251`, `cp1252`, `GBK`, `GB18030`, `Big5`, and `Shift_JIS`. The TeXworks label `UTF-8 Unicode` is accepted. `--encoding UTF-16` uses the BOM to select byte order. For input without a BOM, specify `UTF-16LE` or `UTF-16BE`. UTF-8 BOMs are preserved.
 
-An explicit encoding header takes precedence. For a standalone file without one, tift first accepts valid UTF-8. If UTF-8 decoding fails, a literal `\usepackage[latin1]{inputenc}` in the opening package declarations can select the legacy encoding. For documents loading `CJK`, all non-ASCII bytes must lie inside matched `CJK` or `CJK*` environments that specify the same supported encoding. Files with mixed encodings need conversion before formatting. For a child read through a XeTeX loader, see [local imports](Project-Context#local-imports).
+Without `--encoding`, a magic comment takes precedence over the configured project encoding. For a standalone file with neither setting, tift first accepts valid UTF-8. If UTF-8 decoding fails, a literal `\usepackage[latin1]{inputenc}` can select the legacy encoding. For a child read through a XeTeX loader, see [local imports](Project-Context#local-imports).
 
 In-place writes, separate output, and formatted stdout preserve the input encoding. Unified diffs use UTF-8. Diagnostic byte positions refer to the original encoded file; stage traces describe the decoded UTF-8 text. Backups preserve the original bytes.
 
-Unknown or conflicting declarations, invalid byte sequences, BOM conflicts, and output characters that cannot roundtrip through the original encoding produce an error and preserve the file. Encoding detection does not guess a legacy encoding for an undeclared file. Stateful ISO-2022-JP is unsupported.
+Unknown or conflicting effective declarations, invalid byte sequences, BOM conflicts, and output characters that cannot roundtrip through the original encoding produce an error and preserve the file.
 
 ## Configuration and layout
 

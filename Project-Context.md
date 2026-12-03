@@ -4,6 +4,8 @@ A chapter may use an environment defined in a package loaded by `main.tex`. Poin
 
 ## Selecting the root
 
+When you format or check a single chapter, tift reads preceding definitions and the chapter's nested imports in order. Once its declarations are settled, tift can skip later imports. An unfinished declaration can require more input. Directory and multi-file invocations share a full project traversal. Run `tift --check .` to check every selected file in the project.
+
 ```tex
 % !TEX root = ../main.tex
 ```

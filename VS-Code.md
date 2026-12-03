@@ -1,10 +1,10 @@
 # tift for VS Code
 
-Use the tift extension as the default formatter for LaTeX and BibTeX. It formats documents and selections in trusted workspaces and uses the actual document path to resolve project rules. The first release includes tift 0.2.4 for Windows x64, Linux x64 (glibc), and both Intel and Apple Silicon Macs. Use VS Code 1.110 or later. Existing LaTeX Workshop formatter setups can use the [fallback below](#latex-workshop-fallback).
+Use the tift extension as the default formatter for LaTeX and BibTeX. Version 0.1.1 includes tift 0.2.5 for Windows x64, Linux x64 (glibc), and Intel and Apple Silicon Macs. Use VS Code 1.110 or later.
 
 ## Install
 
-Download the matching `.vsix` from the [extension releases](https://github.com/PrimeX-06/tift-vscode/releases/latest). In VS Code, run **Extensions: Install from VSIX…** and select the file. Open a `.tex` or `.bib` file, run **Format Document With… → Configure Default Formatter**, and choose **tift**. LaTeX Workshop can still compile and preview your document.
+Install [tift from the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=PrimeX-06.tift-vscode). For offline installation, download your platform's `.vsix` and run **Extensions: Install from VSIX…**. Choose **tift** under **Format Document With… → Configure Default Formatter**. [Offline downloads](https://github.com/PrimeX-06/tift-vscode/releases/latest)
 
 ## Workspace settings
 
@@ -13,11 +13,11 @@ Run **Preferences: Open Workspace Settings (JSON)** and merge these settings to 
 ```json
 {
   "[latex]": {
-    "editor.defaultFormatter": "primex06.tift-vscode",
+    "editor.defaultFormatter": "PrimeX-06.tift-vscode",
     "editor.formatOnSave": true
   },
   "[bibtex]": {
-    "editor.defaultFormatter": "primex06.tift-vscode",
+    "editor.defaultFormatter": "PrimeX-06.tift-vscode",
     "editor.formatOnSave": true
   }
 }
@@ -32,6 +32,8 @@ The extension uses `tift.executablePath` when set. Otherwise it looks for `tift`
 The extension passes the document's actual filename to tift, so `tift.toml`, filename overrides, and `% !TEX root` resolve from that file. Project and global TOML entries override editor preferences key by key. Use **Tift: Show Effective Configuration** to inspect the values for the active file. [Project configuration](Configuration-Guide) · [Project context](Project-Context)
 
 ## Troubleshooting
+
+The formatter reads unsaved edits using the encoding magic comment, the project encoding, or the encoding displayed in VS Code, in that order. Enable `tift.jumpToError` to move the cursor to the first formatting error with a known position in the active document. The default is `false`.
 
 | Symptom | Check |
 |---|---|

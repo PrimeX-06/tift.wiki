@@ -4,16 +4,16 @@
 
 For formatting in VS Code, start with the [tift extension](VS-Code). It includes the executable for supported platforms.
 
-Choose the executable for your platform from [GitHub Releases](https://github.com/PrimeX-06/tift/releases). The filenames include the version and target:
+Download the archive for your platform from [GitHub Releases](https://github.com/PrimeX-06/tift/releases/latest).
 
 | Platform | Target at the end of the filename |
 |---|---|
-| Windows x64 | `x86_64-pc-windows-msvc.exe` |
-| Linux x64 (glibc) | `x86_64-unknown-linux-gnu` |
-| macOS, Apple Silicon | `aarch64-apple-darwin` |
-| macOS, Intel | `x86_64-apple-darwin` |
+| Windows x64 | `x86_64-pc-windows-msvc.zip` |
+| Linux x64 (glibc) | `x86_64-unknown-linux-gnu.tar.gz` |
+| macOS, Apple Silicon | `aarch64-apple-darwin.tar.gz` |
+| macOS, Intel | `x86_64-apple-darwin.tar.gz` |
 
-Compare the downloaded file's SHA-256 with its entry in `SHA256SUMS`. Rename the file to `tift.exe` on Windows or `tift` on Linux and macOS. On Linux and macOS, run `chmod +x tift`. Put the executable in a directory on your `PATH` and run `tift --version`.
+Compare the archive's SHA-256 with its entry in `SHA256SUMS`. Extract `tift.exe` on Windows or `tift` on Linux and macOS. Put the executable in a directory on your `PATH` and run `tift --version`.
 
 If you have Rust 1.99.1 or later and native build tools, you can install from crates.io.
 

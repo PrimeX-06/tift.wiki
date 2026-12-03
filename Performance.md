@@ -28,7 +28,7 @@ tift --no-cache --threads 1 --check chapters/
 
 Measure several repeated runs and report a median. Small single-file CLI jobs include process loading, configuration discovery and dependency preparation, so their total latency can be dominated by startup. A library benchmark can reuse `CompiledConfig` and measure `format` calls with file reads outside the timed interval. Record the compiler, release options, CPU, input sizes and whether cache or worker threads were enabled.
 
-To reproduce the [published timings](https://github.com/PrimeX-06/tift/blob/v0.2.3/README.md#performance), run the [authored-works benchmark](https://github.com/PrimeX-06/tift/blob/v0.2.3/performance/authored_works.py) from the checkout:
+To reproduce the [published timings](https://github.com/PrimeX-06/tift/blob/v0.2.5/README.md#performance), run the [authored-works benchmark](https://github.com/PrimeX-06/tift/blob/v0.2.5/performance/authored_works.py) from the 0.2.5 checkout.
 
 ```sh
 python performance/authored_works.py --mode formal --tift /path/to/tift
