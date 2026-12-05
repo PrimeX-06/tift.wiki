@@ -67,6 +67,26 @@ Docstrip formats documentation and code separately. Prose settings apply to the 
 
 In documented code, `ltxdoc` short-verbatim delimiters protect literal characters such as `$`. Arguments to `\DoNotIndex` retain their macro names, and code comments stay with their statements.
 
+### Source listings printed by DocInput
+
+When an `ltxdoc` driver uses `\DocInput` to typeset its own documented source, tift preserves the source printed inside `macrocode`. For example, run `tift --print sample.dtx` on this file:
+
+```tex
+%<*driver>
+\documentclass{ltxdoc}
+\begin{document}
+\DocInput{sample.dtx}
+\end{document}
+%</driver>
+% Before: $a+b$.
+%    \begin{macrocode}
+  \ensuremath{x=y}
+%    \end{macrocode}
+% After: $x=y$.
+```
+
+With default settings, the documentation formulas become `$a + b$` and `$x = y$`. The printed line keeps its two leading spaces and the literal `x=y`.
+
 ## Literal code protection
 
 Literal protection covers supported listings, minted, FancyVerb, PythonTeX, newverbs, codehigh, scontents, and tcolorbox readers. Recognized factories can declare custom raw environments and inline commands. Package context selects ambiguous names such as `codebox` and `python`; source redefinitions and explicit syntax rules determine which reader applies. Formatting retains the code body's spaces, special characters, and line breaks.

@@ -9,7 +9,7 @@ File extensions are recognized without regard to letter case. Explicit files, di
 | Source | Extensions |
 |---|---|
 | Documents and drivers | `.tex`, `.ltx`, `.drv` |
-| TikZ fragments | `.tikz` |
+| TikZ and PGF fragments | `.tikz`, textual `.pgf`. Directory scans skip binary PGF images. |
 | Packages, definitions and font declarations | `.sty`, `.def`, `.cfg`, `.fd` |
 | Classes, class options and KOMA-Script letter options | `.cls`, `.clo`, `.lco` |
 | BibLaTeX styles, languages and data models | `.bbx`, `.cbx`, `.lbx`, `.dbx` |
@@ -112,7 +112,17 @@ Literal `\lynewenvironment` declarations supply the custom music environment's h
   preserve the next physical line
 ```
 
-Spaces after `%` and `tift:` are required. Both off/on marker lines are protected, nested regions are supported, and unmatched off protects the rest of the file. A standalone skip preserves itself and the next line; a trailing skip preserves its own line. Markers in literal code keep their data role.
+Use a space after `%` and after `tift:`. Both `off` and `on` lines are protected. Regions can nest, and an unmatched `off` protects the rest of the file. A trailing `skip` preserves its own line. A standalone `skip` preserves the next line and, when that line opens an environment as below, the entire environment through its matching end. Markers inside literal code remain data.
+
+```tex
+% tift: skip
+\begin{quote}
+      Keep this indentation.
+\end{quote}
+\begin{quote}
+  This quotation uses the configured indentation.
+\end{quote}
+```
 
 For custom raw commands and environments, use `protect` and `syntax` configuration. Name arrays replace defaults, so retain built-ins needed by the project. Replacements with `scope = "all"` can deliberately change protected contents.
 

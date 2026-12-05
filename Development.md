@@ -5,13 +5,13 @@ Building tift requires Rust 1.99.1 or later and a native linker. On Windows inst
 ## Install a tagged release
 
 ```sh
-cargo +1.99.1 install --git https://github.com/PrimeX-06/tift.git --tag v0.2.5 --locked tift
+cargo +1.99.1 install --git https://github.com/PrimeX-06/tift.git --tag v0.2.6 --locked tift
 ```
 
 ## Build a local checkout
 
 ```sh
-git clone --branch v0.2.5 https://github.com/PrimeX-06/tift.git
+git clone --branch v0.2.6 https://github.com/PrimeX-06/tift.git
 cd tift
 cargo build --release --locked
 ```

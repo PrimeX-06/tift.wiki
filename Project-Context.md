@@ -78,6 +78,28 @@ Custom tables need named alignment selection. Ordinary tcolorbox factories infer
 
 A locally imported command can wrap a balanced environment, such as a `minipage`. Later calls inherit that balanced structure when tift can resolve the definition at the loader.
 
+### Short-verbatim delimiters in chapters
+
+For example, `main.tex` can declare a short-verbatim delimiter before including a chapter:
+
+```tex
+\documentclass{article}
+\usepackage{shortvrb}
+\MakeShortVerb{\|}
+\begin{document}
+\input{chapter}
+\end{document}
+```
+
+Put these two lines in `chapter.tex` in the same directory:
+
+```tex
+% !TEX root = main.tex
+Compare |a   b| with $x=y$.
+```
+
+Run `tift --print chapter.tex`. The output keeps all three spaces in `|a   b|` and formats the surrounding formula as `$x = y$`.
+
 ## Ordering and scope
 
 For a chapter referenced by the root, context is collected in input order through its first occurrence, excluding later siblings. A chapter selected by a root but not yet referenced receives the root preamble and its own declarations. Unrelated sibling settings do not supply general declarations.

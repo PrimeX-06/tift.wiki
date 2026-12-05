@@ -6,9 +6,12 @@ Run `tift --diff main.tex` to preview a document with its project settings. With
 
 A nested environment normally adds two spaces. The `document` body stays at the base level. Inside a list, continuation lines sit one level deeper than the item, so you can see which lines belong to it.
 
-To use two spaces throughout a document, set `indent.width = 2`. To change just one environment, give it a named rule. For example, this setting narrows the indentation inside a quotation while nested lists continue to use the project width.
+Set the project width to four spaces and give `quote` a two-space override. A list nested inside the quotation still uses the project width for its own indentation.
 
 ```toml
+[indent]
+width = 4
+
 [indent.rules.quote]
 width = 2
 ```
@@ -38,9 +41,11 @@ Long class and package options, `enumitem` settings and `tcolorbox` options can 
 Long option lists can break at outer commas. For example, tift can put the width and height options of `\includegraphics` on separate lines while keeping the filename together. Commas in a braced value and the body of a PGF `/.code` handler stay inside their original key.
 
 ```toml
+[wrap]
+columns = 72
+
 [arguments]
 mode = "auto"
-columns = 72
 ```
 
 With these settings, fitting lists stay compact and overlong eligible lists expand. Use `"expand"` for explicit multiline layout or `"preserve"` to retain the layout of a selected argument. Already multiline lists can align their `=` signs. For custom commands, select the brace or bracket argument by its zero-based index. [Key/value and image examples](Formatting-Examples#nested-keyvalue-and-image-options) · [Argument settings](Configuration#command-argument-layout)

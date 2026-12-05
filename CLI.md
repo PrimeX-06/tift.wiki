@@ -46,6 +46,8 @@ Range expressions accept single lines, closed ranges, comma-separated selections
 
 To preview the staged and unstaged edits to your paper, run `tift --diff --changed-since HEAD` from the project root. To apply the changes, run `tift --changed-since HEAD`. A commit or tag can replace `HEAD`. New, non-ignored inputs are formatted in full. A deletion alone selects no current line. Use one selection option per invocation. All paths must belong to one Git worktree. Use `--lines` for a manual selection or stdin.
 
+Equivalent selections can reuse cached results. To run a selection with a fresh result, add `--no-cache`. See [caching selected lines](Cache-and-Tracing#line-ranges).
+
 ## File encodings
 
 Use `tift --encoding GBK chapter.tex` to override magic comments and project settings for the selected inputs, including stdin. Imports opened only for context keep their own encodings.
@@ -111,7 +113,7 @@ BibTeX normalization, sorting, column justification, algorithm2e, and expl3 sett
 | `--trace-detail` | Also show changed text and structural/rule context |
 | `--quiet`, `-q` | Suppress summaries and warnings; errors remain visible |
 
-Trace and line-range modes run the formatter directly. Parallel output is sorted by path. See [cache and tracing](Cache-and-Tracing).
+Trace modes run the formatter directly. Parallel output is sorted by path. See [cache and tracing](Cache-and-Tracing).
 
 ## Generated help
 

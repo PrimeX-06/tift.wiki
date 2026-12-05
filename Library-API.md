@@ -6,7 +6,7 @@ Compile a configuration once and pass it with a source string and file kind to `
 
 ```toml
 [dependencies]
-tift = "0.2.5"
+tift = "0.2.6"
 ```
 
 ```rust
@@ -33,7 +33,7 @@ Rust 1.99.1 is the minimum version. `Config::default()` selects built-in setting
 
 | Type/function | Purpose |
 |---|---|
-| `FileKind::{Tex, Tikz, Style, Class, Bibtex, Bst, Dtx, Ins}` | Select source kind |
+| `FileKind::{Tex, Tikz, Style, Class, Bibtex, Bst, Dtx, Ins, Ist}` | Select source kind. Use `Tikz` for `.tikz` and textual `.pgf` fragments, and `Ist` for MakeIndex styles. |
 | `FileKind::from_path` | Recognize supported extensions case-insensitively |
 | `Config` | Serializable typed configuration |
 | `Config::default_toml()` | Generate an editable TOML file with built-in settings |

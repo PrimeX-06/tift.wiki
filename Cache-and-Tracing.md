@@ -20,7 +20,7 @@ A configured directory is relative to the configuration declaring it. `--cache-d
 
 `TIFT_CACHE_HOME` overrides the default. An empty value disables default-directory selection; explicit configuration and CLI paths still apply.
 
-JSON files under `v2/` group inputs by source directory. Each input retains its latest actual input-to-output result. Groups are read once per invocation and updated when needed. Nonblocking file locks coordinate writers, and records use temporary files and atomic replacement.
+In tift 0.2.6, JSON files under `v3/` group results by source directory. Nonblocking file locks coordinate writers, and records use temporary files and atomic replacement.
 
 Corrupt records, unavailable storage, or lock contention fall back to actual formatting. Failures are excluded from cache storage. Ordinary summaries show hit/miss counts. `--quiet` suppresses summaries and warnings.
 
@@ -32,13 +32,13 @@ Old cache entries are cleaned up automatically. To free space immediately, run `
 tift --no-cache --check .
 ```
 
-Or set `[cache] enabled = false`. Source analysis, compiled configuration, and other in-memory reuse continue. `--trace`, `--trace-detail`, and `--lines` run actual formatting directly.
+To disable persistent storage for a project, set `enabled = false` in `[cache]`. Source analysis, compiled configuration, and other in-memory reuse continue. `--trace` and `--trace-detail` run the formatter directly.
 
 A changed in-place file needs one actual pass on its new source before that source's result can be reused. This preserves replacement rules intentionally producing successive changes.
 
 ## Line ranges
 
-Manual selections (`--lines`) and Git-based selections (`--changed-since`) bypass the persistent cache. To investigate a change in a selection, pass the same range to `--trace-detail`. For selection syntax and boundary behavior, see [formatting selected lines](CLI#selecting-lines).
+An equivalent selection can reuse a cached result when the source and formatting inputs match. This applies to both `--lines` and `--changed-since`. A Git-based selection can also reuse a cached full-file result to format the selected lines. To inspect the edits on line 10, run `tift --diff --trace-detail --lines 10 main.tex`. See [formatting selected lines](CLI#selecting-lines).
 
 ## Timing and detailed edits
 
