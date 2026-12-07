@@ -285,7 +285,7 @@ Set `breaks.pgfplots-tables = false` to keep the original rows. External files, 
 
 ### Forest and qtree trees
 
-Set `trees.mode` to `"expand"` to indent literal child subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps existing tree line breaks. In a multiline Forest tree, nested nodes and conditional branches are indented at their structural depth.
+The default `trees.mode = "branches"` splits Forest and qtree branches and keeps short single-child chains together. Use `"expand"` for the fully expanded layout below.
 
 **tift.toml**
 
@@ -315,7 +315,7 @@ mode = "expand"
 \end{forest}
 ```
 
-`mode = "auto"` expands trees exceeding `wrap.columns`. `forest = false` or `qtree = false` disables the corresponding dialect. Labels, options, braced contents, and leaves retain their contents. Ambiguous syntax and deferred `\node` or `\edge` declarations retain their source layout.
+Set `forest = false` or `qtree = false` under `[trees]` to skip layout for a dialect. Labels, options and braced contents retain their contents.
 
 ## Command arguments
 

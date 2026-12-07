@@ -145,6 +145,7 @@ Set `wrap.description-mode` for description items and `wrap.paragraph-mode` for 
 | `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, overflow carry `"stable"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
 | `wrap.columns` | `88` | Shared layout width, including indentation |
 | `wrap.prefer-sentence-ends` | `true` | On overflow, prefer a nearby sentence ending, then a Chinese comma, semicolon, or colon |
+| `wrap.strategy` | `"greedy"` | Use `"balanced"` to choose breaks across a whole paragraph when wrapping is active. Both strategies respect multilingual word boundaries and punctuation. |
 | `wrap.keep-reference-names` | `true` | Keep a reference name such as `Figure` with the following literal `\ref` |
 | `wrap.keep-number-units` | `true` | Keep plain quantities such as `250 ms` and `37 °C` together |
 | `wrap.avoid-lone-last-word` | `false` | Keep the last two English words together when they fit on a continuation line |
@@ -519,7 +520,7 @@ Set `[math] enabled = false` to retain formula-internal spacing and line breaks.
 
 `trees.dirtree = true` indents existing directory records by their numeric levels.
 
-`[trees] mode = "expand"` indents child bracket subtrees in `forest` environments and qtree's `\Tree`. The default `"preserve"` keeps existing tree line breaks and indents nested Forest nodes and conditional branches at their structural depth. `"auto"` expands trees that exceed `wrap.columns`. `forest = false` or `qtree = false` disables one dialect. Labels, options and braced contents remain literal. Ambiguous optional syntax and deferred `\node`/`\edge` declarations retain their source layout. Leaves remain compact.
+The default `[trees]` setting `mode = "branches"` splits Forest and qtree branches while keeping short single-child chains together. Set `mode = "expand"` to split these chains too. Replace older `"auto"` and `"preserve"` settings with `"branches"`. Set `forest = false` or `qtree = false` to skip layout for that dialect.
 
 See the [forest and qtree examples](Formatting-Examples#forest-and-qtree-trees) for input and output.
 

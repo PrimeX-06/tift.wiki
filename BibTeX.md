@@ -95,6 +95,8 @@ Listed fields appear first in that order. Unlisted fields retain their relative 
 
 ## Entry sorting
 
+For author order by pinyin, set `sort = true`, `sort-by = ["author"]`, and `pinyin-sort = true` under `[bibtex]`. Independently, `normalize-chinese-names = true` writes recognized literal Chinese personal names in `family, given` form. Both options default to `false`.
+
 Enable sorting by citation key:
 
 ```toml
@@ -127,6 +129,8 @@ Entries stay on the same side of `@string`, `@preamble`, `@comment`, outside com
 Use `% tift: off` / `% tift: on` or `% tift: skip` to protect bibliography content. Directive-like text inside quoted or braced values retains its data role.
 
 ## Optional data cleanup
+
+Set `enabled = true` and `normalize-page-ranges = true` under `[bibtex.cleanup]` to normalize numeric page ranges such as `12-18` to `12--18`.
 
 To edit metadata, enable `[bibtex.cleanup]` and select individual operations. Each operation defaults to off. For example, these settings convert literal month names to standard macros and remove empty fields.
 

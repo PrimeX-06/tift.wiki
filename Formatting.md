@@ -62,7 +62,7 @@ Formula layout spaces operators and attaches scripts, so `$x ^ 2+y$` becomes `$x
 |---|---|---|
 | TikZ paths and `\foreach` | Separate complete paths at their outer semicolons and indent each nested loop. | Set `arguments.foreach-lists = "expand"` for one literal record per line. |
 | PGFPlots tables | Align literal whitespace-separated data in an inline `\addplot table`. | Set `breaks.pgfplots-tables = false` to keep the authored rows. |
-| Forest and qtree | Preserve authored tree line breaks. | Set `trees.mode = "expand"` to put child subtrees on indented lines. |
+| Forest and qtree | Split branches and keep short single-child chains together. | Set `trees.mode = "expand"` to split single-child chains too. |
 
 [Graphics and tree examples](Formatting-Examples#graphics-and-trees)
 
