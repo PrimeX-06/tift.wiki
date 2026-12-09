@@ -1,5 +1,7 @@
 # tift documentation
 
+Current CLI release: **0.2.9**. See the [release notes](https://github.com/PrimeX-06/tift/releases/tag/v0.2.9).
+
 tift formats LaTeX documents, bibliographies and TeX package sources. To see what it would change in a paper, run `tift --diff main.tex`. To try a snippet in your browser, open the [playground](https://primex-06.github.io/tift/#playground).
 
 ## First steps

@@ -82,18 +82,17 @@ An existing short line stays here.
 
 ```tex
 \begin{quote}
-    This sentence describes a long observation
-    while keeping $x + y = z$ together in the
-    source.
-    A second sentence starts here.
-    % This long comment explains the
-    % measurements and the assumptions used by
-    % the model.
-    An existing short line stays here.
+  This sentence describes a long observation
+  while keeping $x + y = z$ together in the
+  source.
+  A second sentence starts here.
+  % This long comment explains the measurements
+  % and the assumptions used by the model.
+  An existing short line stays here.
 \end{quote}
 \caption{A long caption describes the
-    measurements and explains the relationship
-    between the variables.}
+  measurements and explains the relationship
+  between the variables.}
 ```
 
 ### csquotes quotation headers
@@ -116,12 +115,12 @@ Texte cite avec accents et ponctuation.
 
 ```tex
 \begin{displaycquote}[see][12]{smith2024}[.]
-    A quoted sentence with its own paragraph.
-    The continuation remains part of the quotation body.
+  A quoted sentence with its own paragraph.
+  The continuation remains part of the quotation body.
 \end{displaycquote}
 
 \begin{foreigndisplayquote}{french}[Author][.]
-    Texte cite avec accents et ponctuation.
+  Texte cite avec accents et ponctuation.
 \end{foreigndisplayquote}
 ```
 
@@ -150,14 +149,14 @@ width = "display"
 
 ```tex
 \begin{table}
-    \begin{tabular}{ll}
-        \toprule
-        中文        & Value \\
-        \midrule
-        Longer name & 42    \\
-        \bottomrule
-    \end{tabular}
-    \caption{Measurements}
+  \begin{tabular}{ll}
+    \toprule
+    中文        & Value \\
+    \midrule
+    Longer name & 42    \\
+    \bottomrule
+  \end{tabular}
+  \caption{Measurements}
 \end{table}
 ```
 
@@ -184,12 +183,12 @@ x&=1\\longer&=a+b\\
 
 ```tex
 \begin{align}
-         x & = 1     \\
-    longer & = a + b \\
+       x & = 1     \\
+  longer & = a + b \\
 \end{align}
 \begin{pmatrix}
-    1   & 22 \\
-    333 & 4
+  1   & 22 \\
+  333 & 4
 \end{pmatrix}
 ```
 
@@ -220,15 +219,15 @@ Complete outer semicolons separate paths and nodes, and multiline paths receive 
 
 ```tex
 \begin{tikzpicture}
-    \draw[thick] (0,0)
-        -- (1,1);%
-    \node at (1,1) {Result};
-    \foreach \x in {0,1}
-        \foreach \y in {0,1}
-        {
-            \draw (\x,\y) circle (2pt);
-        }
-    \draw (0,0) circle (1pt);
+  \draw[thick] (0,0)
+    -- (1,1);%
+  \node at (1,1) {Result};
+  \foreach \x in {0,1}
+    \foreach \y in {0,1}
+    {
+      \draw (\x,\y) circle (2pt);
+    }
+  \draw (0,0) circle (1pt);
 \end{tikzpicture}
 ```
 
@@ -255,13 +254,13 @@ foreach-lists = "expand"
 
 ```tex
 \begin{tikzpicture}
-    \foreach \point in {%
-        (0,1),%
-        (2,3),%
-        (4,5)%
-    } {%
-        \draw \point circle (1pt);%
-    }
+  \foreach \point in {%
+    (0,1),%
+    (2,3),%
+    (4,5)%
+  } {%
+    \draw \point circle (1pt);%
+  }
 \end{tikzpicture}
 ```
 
@@ -281,7 +280,7 @@ By default, tift aligns the columns of literal whitespace-separated data in `\ad
 \end{axis}
 ```
 
-Set `breaks.pgfplots-tables = false` to keep the original rows. External files, macro data sources, and comma- or tab-separated input retain their data layout.
+Set `breaks.pgfplots-tables = false` to keep the original rows. External files and macro data sources retain their data layout. Inline CSV table data has its own reader and aligns when `col sep=comma,trim cells=true` are both explicit.
 
 ### Forest and qtree trees
 
@@ -306,12 +305,12 @@ mode = "expand"
 
 ```tex
 \begin{forest}
-    [root
-        [left
-            [leaf]%
-        ]
-        [right]%
+  [root
+    [left
+      [leaf]%
     ]
+    [right]%
+  ]
 \end{forest}
 ```
 
@@ -345,18 +344,18 @@ mode = "expand"
 
 ```tex
 \pgfkeys{%
-    outer = {\tikzset{%
-            alpha = {one},
-            beta  = {two},
-            gamma = {three}%
-        }},
-    next  = {value}%
+  outer = {\tikzset{%
+      alpha = {one},
+      beta  = {two},
+      gamma = {three}%
+    }},
+  next  = {value}%
 }
 \includegraphics[%
-    width  = 0.8\linewidth,%
-    height = 4cm,%
-    keepaspectratio,%
-    angle  = 0%
+  width  = 0.8\linewidth,%
+  height = 4cm,%
+  keepaspectratio,%
+  angle  = 0%
 ]{figures/measurement-plot.pdf}
 ```
 
@@ -384,8 +383,8 @@ long key={x=y,z}
 
 ```tex
 \tikzset{
-    a        = 1,
-    long key = {x=y,z}
+  a        = 1,
+  long key = {x=y,z}
 }
 ```
 
@@ -407,9 +406,9 @@ tift aligns the field assignments, keeps the author's field order and collapses 
 
 ```bibtex
 @article{sample,
-    title  = {A {Nested} Title},
-    author = "Doe, Jane",
-    year   = 2026,
+  title  = {A {Nested} Title},
+  author = "Doe, Jane",
+  year   = 2026,
 }
 ```
 
@@ -446,9 +445,9 @@ Ordinary text with \verb|x & { literal }|.
 
 ```tex
 \newcommand{\message}[1]{
-    \begin{quote}
-        Hello, #1.
-    \end{quote}
+  \begin{quote}
+    Hello, #1.
+  \end{quote}
 }
 \begin{quote}
 \begin{verbatim}
@@ -458,10 +457,10 @@ Ordinary text with \verb|x & { literal }|.
  unaligned   source
 % tift: on
  keep this line   % tift: skip
-    \iffalse
+  \iffalse
 Unbalanced { and $ data stays here.
-    \fi
-    Ordinary text with \verb|x & { literal }|.
+  \fi
+  Ordinary text with \verb|x & { literal }|.
 \end{quote}
 ```
 
@@ -506,14 +505,14 @@ A&B\\Longer&42\\
 ```tex
 \NewDocumentEnvironment{note}{m O{Info}}{}{}
 \begin{note}{Report}[Details]
-    \If{ready}
-        \begin{mytable}{Measurements}[t]{ll}
-            A      & B  \\%
-            Longer & 42 \\
-        \end{mytable}
-    \Else
-        \State Wait.
-    \EndIf
+  \If{ready}
+    \begin{mytable}{Measurements}[t]{ll}
+      A      & B  \\%
+      Longer & 42 \\
+    \end{mytable}
+  \Else
+    \State Wait.
+  \EndIf
 \end{note}
 ```
 
@@ -576,9 +575,9 @@ Third line.
 
 ```tex
 \begin{quote}
-    First line.
+  First line.
 Second line.
-    Third line.
+  Third line.
 \end{quote}
 ```
 

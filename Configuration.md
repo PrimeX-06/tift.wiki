@@ -17,24 +17,9 @@ encoding = "UTF-8"
 
 `tift init` can generate `mains`. Each path is relative to the config that declares it, including in an `extend` chain. A `% !TeX root` comment wins even for an undeclared root. Otherwise a main owns itself; the first main that includes a chapter owns it. Unreachable files are independent. Omit `mains` to inherit it; `[]` clears it and restores automatic resolution. `project` is unavailable inside overrides.
 
-Encodings are optional and handwritten. A trailing `/` denotes a recursive directory rule; other paths select individual files. Priority is file header, exact file rule, explicit loader encoding, longest matching directory, project encoding, then normal detection. Files retain their encoding and BOM when rewritten. A named UTF-8 editor buffer with a project encoding rule stays UTF-8 on stdin/stdout. Use `--trace` to inspect the effective input encoding.
+Encodings are optional and handwritten. A trailing `/` denotes a recursive directory rule; other paths select individual files. An explicit `--encoding` takes precedence. Otherwise priority is file header, exact file rule, explicit loader encoding, longest matching directory, project encoding, then normal detection. Files retain their encoding and BOM when rewritten. A named UTF-8 editor buffer with a project encoding rule stays UTF-8 on stdin/stdout. Use `--trace` to inspect the effective input encoding.
 
 Find the setting for the part of the source you want to change. Field names use kebab case. Run `tift --dump-config` to print the built-in settings as TOML, or `tift --show-config main.tex` to see the values used for a particular file. [Configuration setup](Configuration-Guide)
-
-## Upgrading to 0.2.4
-
-Set `wrap.columns` to the width you want to share across layout features. Move any `columns` setting under `[arguments]`, `[arguments.rules.<name>]`, `[math]`, or `[trees]` to `[wrap]`. Replace numeric settings for alignment rows, TikZ paths, and BibTeX lists with their corresponding switches:
-
-| Previous field | Switch to enable |
-|---|---|
-| `alignment.row-wrap-columns` | `alignment.wrap-rows` |
-| `breaks.tikz-path-columns` | `breaks.tikz-paths` |
-| `bibtex.name-list-columns` | `bibtex.wrap-name-lists` |
-| `bibtex.related-columns` | `bibtex.wrap-related-lists` |
-| `bibtex.keyword-columns` | `bibtex.wrap-keyword-lists` |
-| `bibtex.concat-columns` | `bibtex.wrap-values` |
-
-To retain four-space indentation or separate `@string` definitions, set `indent.width = 4` or `bibtex.compact-strings = false` explicitly.
 
 | Task | Settings |
 |---|---|
@@ -56,6 +41,7 @@ To retain four-space indentation or separate `@string` definitions, set `indent.
 | `indent.maximum` | unset | Limit total indentation columns; tabs count as `indent.width` |
 | `indent.categories.<category>` | category defaults | Indentation rule for a structural category |
 | `indent.algpseudocode` | `true` | Indent matched control flow inside an `algorithmic` environment |
+| `indent.beamer-onslide` | `true` | Indent text following standalone `\onslide` declarations in ordinary Beamer frames |
 | `indent.beamer-columns`, `indent.beamer-overprint` | `true` | Indent standalone columns and overlay declarations |
 | `indent.pgfplots-panels`, `indent.bibliography-items` | `true` | Indent panel bodies and existing lines in bibliography items |
 | `indent.rules.<name>` | name defaults | Rule for a named environment, command, item, or special block |
@@ -99,6 +85,8 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `spaces-after-row-break` | `1` | Spacing before trailing content |
 | `format-children` | `true` | Format nested eligible alignment blocks |
 | `column-spec` | `"preserve"` | `"auto"` expands wide column preambles; `"expand"` puts each logical column on its own source line |
+| `nested-environment-indent` | `"structural"` | Use structural indentation for nested alignments. `"hanging"` measures from the inline `\begin` column. |
+| `allow-full-span-overflow` | `true` | Allow a full-width `\multicolumn` row to extend beyond the data columns. Set `false` to widen the columns to fit it. |
 | `multicolumn` | `true` | Count logical spans in `\multicolumn` cells, including with uniform justification |
 | `short-rows` | `"align"` | `"align"` or `"preserve"` |
 | `justification` | `"columns"` | Literal column-spec alignment by default; uniform cell `"left"`, `"right"`, or `"center"` alignment |
@@ -137,11 +125,10 @@ justification = "left"
 
 ## Prose and sentences
 
-Set `wrap.description-mode` for description items and `wrap.paragraph-mode` for paragraph and subparagraph headings. Choose `inline` to keep text beside the label or heading, `hanging` for a separate indented body, or `auto` for width-sensitive layout. Wrapped footnotes use block indentation.
-
 | Field | Default | Behavior |
 |---|---|---|
-| `wrap.align-description` | `false` | Align description bodies and their continuation lines |
+| `wrap.description-mode` | `"inline"` | Keep the body beside its label. `"hanging"` starts the body on an indented line. `"auto"` aligns short labels and moves longer ones above the body. |
+| `wrap.paragraph-mode` | `"inline"` | `"hanging"` aligns wrapped title lines in `\paragraph` and `\subparagraph` with the start of the title. `"auto"` applies that layout to multiline or over-width titles. |
 | `wrap.mode` | `"preserve"` | `"preserve"`, existing-line wrapping `"wrap"`, overflow carry `"stable"`, joining `"unwrap"`, or merge-then-wrap `"rewrap"` |
 | `wrap.columns` | `88` | Shared layout width, including indentation |
 | `wrap.prefer-sentence-ends` | `true` | On overflow, prefer a nearby sentence ending, then a Chinese comma, semicolon, or colon |
@@ -193,13 +180,13 @@ Argument layout operates on selected brace arguments of commands such as `\pgfke
 | `arguments.split-commas` | `true` | Expand at commas owned by the selected argument |
 | `arguments.split-equals` | `false` | Allow a break after the first top-level equals in an item |
 | `arguments.align-consecutive` | `false` | Align argument columns in adjacent standalone calls of the same command |
-| `arguments.graphics-paths` | `"auto"` | Expand long, multiline or four-directory graphics paths. Also accepts `"preserve"` and `"expand"`. |
+| `arguments.graphics-paths` | `"auto"` | Expand multiline path lists and lists exceeding `wrap.columns`. Also accepts `"preserve"` and `"expand"`. |
 | `arguments.listings-literate` | `true` | Put each listings literal substitution on a separate line |
 | `arguments.align-equals` | `true` | Align assignment operators in multiline literal key/value lists. Each command can override this setting. |
-| `arguments.rules.<name>.argument` | `0` | Zero-based brace argument index, below 256 |
+| `arguments.rules.<name>.mandatory-argument` | Inherits built-in selection | Zero-based mandatory brace argument index, below 256; omit it to inherit selection |
 | `arguments.rules.<name>.optional-argument` | unset | Select a zero-based optional bracket argument instead, below 256; requires a known signature or explicit optional syntax |
 
-Named rules also accept `mode`, `split-commas`, `split-equals`, and `align-equals` as overrides. A named rule selects its command even when absent from `commands`. Built-in key lists such as `\pgfkeys` and package options use `wrap.columns`. For other selected arguments, `wrap`, `stable`, and `rewrap` enable width-based expansion. `align-equals` can align existing multiline assignments. `preserve` retains layout. `expand` explicitly selects multiline layout.
+Omit both selectors to inherit the command’s built-in selection. An explicit rule accepts at most one selector. Named rules also accept `mode`, `split-commas`, `split-equals`, and `align-equals` as overrides. A named rule selects its command even when absent from `commands`. Built-in key lists such as `\pgfkeys` and package options use `wrap.columns`. For other selected arguments, `wrap`, `stable`, and `rewrap` enable width-based expansion. `align-equals` can align existing multiline assignments. `preserve` retains layout. `expand` explicitly selects multiline layout.
 
 See [aligning key/value assignments](Formatting-Examples#aligning-keyvalue-assignments) for input and output using `align-equals`.
 
@@ -214,16 +201,16 @@ columns = 60
 split-equals = true
 
 [arguments.rules.customkeys]
-argument = 1
+mandatory-argument = 1
 ```
 
-At 25 columns, `\pgfkeys{alpha={one}, beta={two}, gamma={three}}` becomes:
+With built-in settings and `--wrap-width 25`, `\pgfkeys{alpha={one}, beta={two}, gamma={three}}` becomes:
 
 ```tex
 \pgfkeys{%
-    alpha={one},
-    beta={two},
-    gamma={three}%
+  alpha = {one},
+  beta  = {two},
+  gamma = {three}%
 }
 ```
 
@@ -334,7 +321,7 @@ An explicit literal `\documentclass{elegantbook}`, `elegantpaper`, or `elegantno
 
 Class grammar inference skips protected or nested fake declarations and respects local environment redefinitions and explicit `syntax.environment-arguments` settings. External `\PassOptionsToClass` and top-level `\ekv` Book settings use conservative handling. The library does not inspect external class files or infer their versions. Older ElegantBook releases with mandatory title and label arguments require explicit settings.
 
-Under normal catcodes, the built-in boundary policy for unknown environments uses `"comment-line"` at tightly adjacent body/end boundaries to preserve TeX whitespace semantics. Existing whitespace uses a normal line break. Explicit name or category rules use their requested modes. The outer TeX passes preserve environments listed in `protect.file-contents`. For `filecontents` and `filecontents*`, a separate pass formats payloads with recognized filenames. Set `bibtex.format-filecontents = false` to preserve those payloads too. Dynamic tokenization requires source protection. See [environment boundary behavior](Formatting) for examples and semantic checks.
+Under normal catcodes, the built-in boundary policy for unknown environments uses `"comment-line"` at tightly adjacent body/end boundaries to preserve TeX whitespace semantics. Existing whitespace uses a normal line break. Explicit name or category rules use their requested modes. The outer TeX passes preserve environments listed in `protect.file-contents`. For `filecontents` and `filecontents*`, [embedded file settings](#embedded-files) select which payloads receive formatting. Dynamic tokenization requires source protection. See [environment boundary behavior](Formatting) for examples and semantic checks.
 
 ## Syntax and protection
 
@@ -450,6 +437,8 @@ To use declarations from the main file when formatting a chapter, place a root c
 
 ## Whitespace and output
 
+`whitespace.index-page-spacing` uses one space after commas in index page lists. `whitespace.pangu` separates Han characters from adjacent ASCII letters and digits. `whitespace.normalize-punctuation` adjusts prose spacing around dashes, hyphens and directional quotes. All three default to `false`.
+
 `whitespace.remove-trailing = true` removes unprotected line-end whitespace. `whitespace.before-processing` enables an additional cleanup before layout and defaults to `false`. `whitespace.blank-lines` caps consecutive blank lines at 2 by default. Use 0 to remove them or `"unlimited"` to retain them all. Literal source, macro bodies, multiline Bib values and Bib comment entries keep their protected contents.
 
 `output.line-ending` defaults to `"preserve"` and also accepts `"lf"` and `"crlf"`. `output.final-newline` defaults to `"always"`, which ends editable nonempty text with a newline. Use `"preserve"` to keep the original ending or `"never"` to remove trailing newlines outside protected regions.
@@ -477,7 +466,6 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 
 | Field | Default | Behavior |
 |---|---|---|
-| `format-filecontents` | `true` | Select the formatter for `filecontents` and `filecontents*` by the declared filename extension |
 | `separate-entries` | `true` | Leave a blank line between regular bibliography entries |
 | `compact-strings` | `true` | Group short literal `@string` assignments within `wrap.columns` |
 | `wrap-name-lists`, `wrap-related-lists`, `wrap-keyword-lists`, `wrap-values` | `false` | Wrap author/editor lists, related keys, keywords, or concatenated and literal text values at `wrap.columns` |
@@ -488,9 +476,15 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 | `field-order` | `[]` | Preserve order, use `["canonical"]` / `["alphabetical"]`, or list preferred fields |
 | `sort` | `false` | Enable stable sorting within movable entry groups |
 | `sort-by` | `["key"]` | Successive citation-key, entry-type, or field criteria; `-` prefixes descending criteria |
+| `pinyin-sort` | `false` | Use pinyin when sorting Chinese names in author-like fields |
+| `normalize-chinese-names` | `false` | Write recognized Chinese personal names in family, given order |
 | `case-sensitive` | `false` | Case-sensitive sorting when enabled |
 
 For optional metadata edits, enable `bibtex.cleanup.enabled` and choose individual operations. The [cleanup reference](BibTeX#optional-data-cleanup) lists all switches, the author limit, and the handling of duplicate records.
+
+## Embedded files
+
+Under `[embedded]`, `filecontents = "bibtex"` (default) formats `.bib` payloads. Choose `"supported"` to dispatch by recognized filename extension, including `.bst`, or `"preserve"` to keep the payload as written. [Filename examples](BibTeX#embedded-files)
 
 ## Code and docstrip layout
 
@@ -520,7 +514,7 @@ Set `[math] enabled = false` to retain formula-internal spacing and line breaks.
 
 `trees.dirtree = true` indents existing directory records by their numeric levels.
 
-The default `[trees]` setting `mode = "branches"` splits Forest and qtree branches while keeping short single-child chains together. Set `mode = "expand"` to split these chains too. Replace older `"auto"` and `"preserve"` settings with `"branches"`. Set `forest = false` or `qtree = false` to skip layout for that dialect.
+The default `[trees]` setting `mode = "branches"` splits Forest and qtree branches while keeping short single-child chains together. Set `mode = "expand"` to split these chains too. Set `forest = false` or `qtree = false` to skip layout for that dialect.
 
 See the [forest and qtree examples](Formatting-Examples#forest-and-qtree-trees) for input and output.
 

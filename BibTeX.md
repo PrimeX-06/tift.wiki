@@ -15,12 +15,12 @@ A short entry such as `@book{lee,title={Optics},year={2020}}` formats as follows
 
 ```bibtex
 @book{lee,
-    title = {Optics},
-    year  = {2020},
+  title = {Optics},
+  year  = {2020},
 }
 ```
 
-Use `align-fields = false` for regular spacing around `=`. The `name-case` setting applies independently. Long literal author or editor lists, keywords, related keys and concatenated expressions have separate optional width thresholds. [Bibliography settings and defaults](Configuration#bibtex-and-biblatex)
+Use `align-fields = false` for regular spacing around `=`. The `name-case` setting applies independently. `wrap-name-lists`, `wrap-keyword-lists`, `wrap-related-lists` and `wrap-values` enable wrapping for their respective values. All use `wrap.columns` and default to `false`. [Bibliography settings and defaults](Configuration#bibtex-and-biblatex)
 
 
 ### Name case
@@ -34,9 +34,9 @@ name-case = "upper"
 
 ```bibtex
 @MvReference{MixedKey,
-    Title = {Keep This Title},
-    author+an = {1=highlight},
-    CustomField = JournalMacro # " Supplement",
+  Title = {Keep This Title},
+  author+an = {1=highlight},
+  CustomField = JournalMacro # " Supplement",
 }
 ```
 
@@ -44,9 +44,9 @@ formats as:
 
 ```bibtex
 @MVREFERENCE{MixedKey,
-    TITLE       = {Keep This Title},
-    AUTHOR+AN   = {1=highlight},
-    CUSTOMFIELD = JournalMacro # " Supplement",
+  TITLE       = {Keep This Title},
+  AUTHOR+AN   = {1=highlight},
+  CUSTOMFIELD = JournalMacro # " Supplement",
 }
 ```
 
@@ -56,7 +56,7 @@ Directive types such as `@string`, `@preamble`, and `@comment` follow the same n
 
 Enable `bibtex.wrap-values` to wrap long literal text fields at word boundaries using `wrap.columns`. Protected groups and identifiers stay together. With URL cleanup enabled, a plain DOI resolver URL in the `doi` field becomes the DOI identifier.
 
-By default, tift collapses repeated spaces in ordinary field text. It preserves spaces inside inline verbatim code such as `\verb|a  b|` and in literal fields such as `url` and `doi`. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
+By default, tift collapses repeated spaces in ordinary field text. Set `wrap.collapse-spaces = false` to preserve them. Spaces inside inline verbatim code such as `\verb|a  b|` and in literal fields such as `url` and `doi` remain intact. Bare macro names, numbers, and `#` concatenation remain intact. `@string` and `@preamble` expressions preserve their delimiters. Raw fields `url`, `doi`, `eprint`, `file`, and `pdf` retain their delimiters under every delimiter setting. Optional cleanup can edit selected literal values as described below.
 
 With `value-delimiters = "braces"`, a quoted literal piece becomes a braced literal piece. With `value-delimiters = "quotes"`, a braced piece is converted only when its outer level contains no quotation mark. Nested quotes protected by braces and TeX accent commands retain their spelling. Unsafe pieces stay as authored.
 
@@ -75,10 +75,10 @@ formats as:
 
 ```bibtex
 @ARTICLE{Example,
-    TITLE  = {An {Example}},
-    AUTHOR = {Doe, Jane},
-    YEAR   = 2026,
-    month  = jan,
+  TITLE  = {An {Example}},
+  AUTHOR = {Doe, Jane},
+  YEAR   = 2026,
+  month  = jan,
 }
 ```
 
@@ -183,10 +183,10 @@ formats as:
 
 ```bibtex
 @article{Smith2024Research,
-    author = {Smith, Jane and Doe, John and others},
-    title  = {Research with {DNA}},
-    year   = 2024,
-    month  = jan,
+  author = {Smith, Jane and Doe, John and others},
+  title  = {Research with {DNA}},
+  year   = 2024,
+  month  = jan,
 }
 ```
 
@@ -219,12 +219,17 @@ Preview a style with `tift --diff journal.bst`. Top-level commands start on sepa
 
 ```bst
 FUNCTION {write.title} {
-    title write$
+  title write$
 }
 ```
 
 ## Embedded files
 
-A `filecontents` or `filecontents*` environment with a literal filename such as `refs.bib` or `\jobname.bib` uses the same bibliography settings as a standalone file. The extension also selects the formatter for `.bst`, `.sty` and other supported payloads. Unresolved filename macros and unsupported extensions keep their original contents.
+The default formats `.bib` payloads in `filecontents` and `filecontents*` using the same settings as a standalone bibliography. Both `refs.bib` and `\jobname.bib` select this formatter. Unresolved filename macros and unsupported extensions preserve the payload.
 
-Set `bibtex.format-filecontents = false` to preserve embedded files.
+To format other recognized payloads, including `.bst` and `.sty`, use the following project setting. Choose `"preserve"` to keep all payloads as written.
+
+```toml
+[embedded]
+filecontents = "supported"
+```

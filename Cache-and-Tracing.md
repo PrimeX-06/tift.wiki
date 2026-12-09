@@ -20,7 +20,7 @@ A configured directory is relative to the configuration declaring it. `--cache-d
 
 `TIFT_CACHE_HOME` overrides the default. An empty value disables default-directory selection; explicit configuration and CLI paths still apply.
 
-In tift 0.2.6, JSON files under `v3/` group results by source directory. Nonblocking file locks coordinate writers, and records use temporary files and atomic replacement.
+JSON files under `v3/` group results by source directory. Nonblocking file locks coordinate writers, and records use temporary files and atomic replacement.
 
 Corrupt records, unavailable storage, or lock contention fall back to actual formatting. Failures are excluded from cache storage. Ordinary summaries show hit/miss counts. `--quiet` suppresses summaries and warnings.
 

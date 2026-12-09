@@ -1,6 +1,6 @@
 # Table column alignment
 
-Each contiguous group of selected table rows gets its own column widths. A wide cell outside the selection adds no padding inside it. Starred mathtools matrices honor their explicit `[l]`, `[c]` or `[r]` alignment option.
+Each contiguous group of selected table rows gets its own column widths. A wide cell outside the selection adds no padding inside it. Full-width `\multicolumn` rows are excluded from data-column width measurement by default. Set `alignment.allow-full-span-overflow = false` to include those rows in width measurement. Starred mathtools matrices honor their explicit `[l]`, `[c]` or `[r]` alignment option.
 
 Use table alignment to make `&` separators and cell contents line up in the source. By default, `alignment.justification = "columns"` reads each column's alignment from the table header. Set a named rule to change one environment.
 
@@ -29,9 +29,9 @@ A&Wide label&7\\
 
 ```tex
 \begin{tabular}{lcr}
-    Item      &   Label    & Count \\
-    Long item &     B      &  1234 \\
-    A         & Wide label &     7 \\
+  Item      &   Label    & Count \\
+  Long item &     B      &  1234 \\
+  A         & Wide label &     7 \\
 \end{tabular}
 ```
 
@@ -58,11 +58,11 @@ a&b&c\\
 
 ```tex
 \begin{tabular}{%
-    @{}l%
-    c%
-    r@{}%
+  @{}l%
+  c%
+  r@{}%
 }
-    a & b & c \\
+  a & b & c \\
 \end{tabular}
 ```
 
@@ -73,6 +73,10 @@ Modifiers remain attached to their logical columns. Dynamic or unsupported speci
 Numeric `S` and `D` columns can align decimal points, including values with uncertainties or exponents. Set `alignment.align-decimals = false` to use ordinary cell justification. When a long table contains several sections, `alignment.align-by-section = true` measures each section separately at recognized rules such as `\midrule`.
 
 Enable `alignment.wrap-rows` to fold wide source rows at outer cell boundaries using `wrap.columns`. A cell containing a nested environment stays together. [Alignment settings](Configuration#alignment)
+
+When a full-width `\multicolumn` row is wider than the configured limit, tift can fold its plain-text body at existing spaces while retaining its span and alignment arguments.
+
+For explicit CSV data, `pgfplotstable` aligns literal numeric or text cells when both `col sep=comma` and `trim cells=true` appear in the table options. It preserves row and cell boundaries. Tables containing quoted comma values, macros, blank records, or other dynamic cell syntax keep their authored data layout. [Formatting example](Formatting-Examples#inline-pgfplots-tables)
 
 ## Recognized specifications
 

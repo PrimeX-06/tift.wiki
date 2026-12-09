@@ -91,7 +91,7 @@ The `fancyvrb-ex` environments `Example`, `CenterExample`, `SideBySideExample`, 
 
 Local environment definitions that activate `\obeyspaces`, `\obeylines`, or supported category-code changes protect their affected invocations. Definitions inside expl3 regions participate in the same source-order and scope rules. Redefinitions can restore ordinary formatting; definitions in inactive or literal content do not change later calls.
 
-Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Inside `filecontents` and `filecontents*`, a recognized extension selects the corresponding formatter, including `.tex`, `.sty`, `.bib`, and `.bst`. Unsupported extensions and unresolved filename macros keep their original contents.
+Moreverb's raw `listing` uses package context; minted's listing float receives normal layout. Embedded `\directlua` and `\latelua` retain source whitespace. Physics delimited matrix arguments remain opaque to outer cell and row scans. Inside `filecontents` and `filecontents*`, the default formats `.bib` payloads. With `embedded.filecontents = "supported"`, a recognized extension selects its formatter, including `.tex`, `.sty` and `.bst`. [Embedded file settings](Configuration#embedded-files). Unsupported extensions and unresolved filename macros keep their original contents.
 
 ### Embedded music
 

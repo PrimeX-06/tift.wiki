@@ -64,7 +64,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.1
       - name: Install tift
-        run: cargo install tift --version 0.2.8 --locked --registry crates-io
+        run: cargo install tift --version 0.2.9 --locked --registry crates-io
       - name: Check formatting
         run: tift --no-cache --check .
 ```

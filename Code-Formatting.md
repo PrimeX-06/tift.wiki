@@ -30,6 +30,8 @@ The algorithm stage preserves math-mode `\;` and formula source while laying out
 
 Inside `algorithmic`, tift indents matched algpseudocode blocks such as `\If` … `\EndIf` and `\For` … `\EndFor`. The `\Else` and `\ElsIf` lines align with their opening `\If`. The optional line-number header stays attached. Bodies with mismatched blocks or a recognized legacy `algorithmic` package retain their indentation. Set `indent.algpseudocode = false` to preserve the authored body layout.
 
+Stored algpseudocode segments carry validated block indentation across `\algstore` and `\algrestore`, including nested blocks. The formatter leaves an incomplete or ambiguous stored stack in its authored layout.
+
 ## expl3
 
 `code.expl3` selects explicit `\ExplSyntaxOn` / `\ExplSyntaxOff` regions and implicit regions introduced by `\ProvidesExplPackage`, `\ProvidesExplClass`, or `\ProvidesExplFile`. Known definition bodies expand with indentation, and calls follow their argument signatures:
@@ -64,6 +66,8 @@ Preserve layout retains a single-line `\generate{\file{...}{...}}`. Installation
 DTX documentation paragraphs use tift's `wrap` and `sentences` options. For example, `wrap.mode = "rewrap"` joins old documentation lines and wraps to `wrap.columns`. Every output line receives a `% ` margin, whose two columns count toward the width budget. Double-percent comments, guards, `macrocode` markers, protected regions, and atomic math keep their boundaries.
 
 Docstrip formats documentation and code separately. Prose settings apply to the `%` documentation margin. The code layer uses `indent.width` and the `code` switches. Named indentation rules, structural break rules, command-argument layout and specification-based cell justification apply in ordinary TeX sources.
+
+Embedded `filecontents` payloads use `embedded.filecontents`. The default `"bibtex"` formats BibTeX payloads. Set it to `"supported"` to format every recognized payload type, or `"preserve"` to retain payload bytes.
 
 In documented code, `ltxdoc` short-verbatim delimiters protect literal characters such as `$`. Arguments to `\DoNotIndex` retain their macro names, and code comments stay with their statements.
 

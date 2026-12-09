@@ -14,6 +14,8 @@ exclude = ["generated/", "vendor/"]
 
 Run `tift --show-config chapters/introduction.tex` to see which configuration applies to a chapter. To start from a longer example, use the [annotated project configuration](https://github.com/PrimeX-06/tift/blob/main/examples/tift.toml).
 
+For projects with several document roots, `tift init` (experimental) discovers mains for the project configuration. Declare encoding exceptions in `[project.encodings]` in the project file. Personal configurations skip `[project]`. [Document roots and source encodings](Configuration#document-roots-and-source-encodings)
+
 ## Configuration discovery and explicit files
 
 For each input, the CLI starts in that input's directory and searches upward for the nearest `tift.toml`. It stops at a Git root or the filesystem root. A batch can therefore use different configurations for files in different subdirectories.
