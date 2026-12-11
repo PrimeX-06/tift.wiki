@@ -1,26 +1,27 @@
 # Rust library API
 
-Compile a configuration once and pass it with a source string and file kind to `format`. The result contains the formatted text and any diagnostics. Check their severity before using the result as a successful format.
+Compile a configuration once and pass it with a `DocumentInput`, file kind, and trace level to `format_input`. The returned `FormatReport` contains the formatted output and the requested trace records. Check diagnostics before treating the result as a successful format.
 
 ## Dependency and full-document formatting
 
 ```toml
 [dependencies]
-tift = "0.2.9"
+tift = "0.3.0"
 ```
 
 ```rust
-use tift::{Config, FileKind, compile_config, format};
+use tift::{Config, DocumentInput, FileKind, TraceLevel, compile_config, format_input};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = compile_config(Config::from_toml("[indent]\nwidth = 4\n")?)?;
-    let output = format(
-        "\\begin{quote}\nHello.\n\\end{quote}\n",
+    let report = format_input(
+        DocumentInput::Borrowed("\\begin{quote}\nHello.\n\\end{quote}\n"),
         FileKind::Tex,
         &config,
+        TraceLevel::Off,
     )?;
-    print!("{}", output.text);
-    for diagnostic in output.diagnostics {
+    print!("{}", report.output.text);
+    for diagnostic in report.output.diagnostics {
         eprintln!("{:?}: {} at {:?}", diagnostic.severity, diagnostic.message, diagnostic.span);
     }
     Ok(())
@@ -38,7 +39,10 @@ Rust 1.99.1 is the minimum version. `Config::default()` selects built-in setting
 | `Config` | Serializable typed configuration |
 | `Config::default_toml()` | Generate an editable TOML file with built-in settings |
 | `CompiledConfig` | Validated configuration with compiled rules |
-| `format` | Format a source string |
+| `DocumentInput` | Borrowed or shared-owned document text |
+| `format_input` | Format a complete document and collect the requested trace level |
+| `format_selection` | Format selected lines with full-document context |
+| `FormatReport` | Formatted output and stage/detail trace records |
 | `FormatOutput` | Formatted text and diagnostics |
 | `Diagnostic` | Severity, message, and source byte span |
 | `Severity::{Warning, Error}` | Diagnostic severity |
@@ -54,31 +58,30 @@ Structural errors return the original source bytes in `FormatOutput.text` with e
 ## Selected lines
 
 ```rust
-use tift::{CompiledConfig, Config, FileKind, LineRanges, format_ranges};
+use tift::{CompiledConfig, Config, DocumentInput, FileKind, LineRanges, TraceLevel, format_selection};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = CompiledConfig::new(Config::default())?;
     let ranges = LineRanges::parse("2-4,!3")?;
-    let output = format_ranges(
-        "\\begin{quote}\nFirst.\nSecond.\nThird.\n\\end{quote}\n",
+    let report = format_selection(
+        DocumentInput::Borrowed("\\begin{quote}\nFirst.\nSecond.\nThird.\n\\end{quote}\n"),
         FileKind::Tex,
         &config,
         &ranges,
+        TraceLevel::Stages,
     )?;
-    print!("{}", output.text);
+    print!("{}", report.output.text);
     Ok(())
 }
 ```
 
-Use `LineRanges::changed_since(original, current)` to select added and replaced lines from two source strings. Pass the selection and the current source to `format_ranges`. Deletion-only edits select no current lines, and LF/CRLF differences alone are ignored.
+Use `LineRanges::changed_since(original, current)` to select added and replaced lines from two source strings. Pass the selection and current source to `format_selection`. Deletion-only edits select no current lines, and LF/CRLF differences alone are ignored.
 
 Line selections are one-based. Formatting uses full-document structure and widths, then restricts edits. Transformations redistributing text across selected boundaries retain original source and emit warnings.
 
 ## Tracing
 
-`layout::format_document_traced` returns `(FormatOutput, Vec<StageTrace>)`. Stages report name, changed status, input/output byte counts, and elapsed duration.
-
-`layout::format_document_detailed` additionally returns `Vec<trace::DetailTrace>` with before/after text, stage-local input/output byte and line ranges, and optional rule/structure context. Detailed line ranges are one-based and end-exclusive. `ranges::format_ranges_traced` combines full-context timing with selection filtering.
+Choose `TraceLevel::Off` when trace data is unnecessary, `TraceLevel::Stages` for stage names, changes, byte counts and elapsed time, or `TraceLevel::Detailed` for edit text and stage-local byte/line ranges. Detailed line ranges are one-based and end-exclusive. Both `format_input` and `format_selection` return these records through `FormatReport`.
 
 ## Filesystem responsibilities
 
