@@ -1,6 +1,6 @@
 # BibTeX and BibLaTeX
 
-Preview a bibliography with `tift --diff references.bib`. By default, tift indents fields and aligns their assignments. Citation keys, field order and entry order stay as authored.
+Preview a bibliography with `tift --diff references.bib`. By default, tift indents fields, aligns their assignments, and groups short literal `@string` assignments. Citation keys, field order and entry order stay as authored.
 
 | To change… | Use |
 |---|---|
@@ -130,13 +130,12 @@ Use `% tift: off` / `% tift: on` or `% tift: skip` to protect bibliography conte
 
 ## Optional data cleanup
 
-Set `enabled = true` and `normalize-page-ranges = true` under `[bibtex.cleanup]` to normalize numeric page ranges such as `12-18` to `12--18`.
+Set `normalize-page-ranges = true` under `[bibtex.cleanup]` to normalize numeric page ranges such as `12-18` to `12--18`.
 
 To edit metadata, enable `[bibtex.cleanup]` and select individual operations. Each operation defaults to off. For example, these settings convert literal month names to standard macros and remove empty fields.
 
 ```toml
 [bibtex.cleanup]
-enabled = true
 months = true
 remove-empty-fields = true
 ```
@@ -161,7 +160,6 @@ Enable title repair, missing-key generation, month normalization, empty-field re
 
 ```toml
 [bibtex.cleanup]
-enabled = true
 months = true
 sentence-case-titles = true
 remove-empty-fields = true

@@ -27,11 +27,11 @@ Definition and style files receive package source handling, including internal `
 |---|---|
 | Quotations | csquotes `displayquote`, `displaycquote`, foreign-language and hyphenation-aware display variants; citation, attribution and punctuation arguments stay in the environment header while quotation text remains formattable prose |
 | Tables and math | `tabular`, `tabular*`, long tables, amsmath, mathtools, tabularray, NiceArray/NiceMatrix, `tikzcd`, and TikZ matrix bodies |
-| Drawing | PGF/TikZ paths, literal foreach, pgfplots, pgfgantt, common diagram utilities, PSTricks/PGF environments |
+| Drawing | PGF/TikZ paths, literal foreach, PGFPlots including static error-bar options, pgfgantt, common diagram utilities, PSTricks/PGF environments |
 | Code and literal data | verbatim, FancyVerb/fvextra, listings, minted, moreverb, tcolorbox code factories, PythonTeX, newverbs, codehigh, scontents, filecontents, luacode/luadraw, and algorithmic/algpseudocode |
 | Code layout | Algorithm2e statements, expl3 definitions, l3keys and kvoptions definition bodies; `.dtx` and `.ins` docstrip source layout |
 | Commands and branches | Complete xparse signatures and processors, etoolbox patches and hooks, iftex/ifpdf/ifxetex/ifluatex switches and xifthen tests |
-| Layout and floats | minipage, adjustbox, framed/mdframed, wrapfig, multicol, paracol, subcaption/subfig, caption headers, textpos positioned text, fancybox wrappers |
+| Layout and floats | minipage, adjustbox, framed/mdframed, wrapfig, multicol, paracol, titlesec heading spacing, subcaption/subfig, caption headers, textpos positioned text, fancybox wrappers |
 | Typography and annotations | epigraph, lettrine, relsize, makecell, pifont, cancel, diagbox, marginnote, nicefrac/xfrac, ulem, afterpage and manyfoot setup |
 | Lists and documents | standard lists, supported theorem wrappers, Beamer/ltx-talk, exam-zh, ElegantBook/ElegantPaper/ElegantNote |
 | Bibliography and indexing | natbib `citet/citep/citeauthor/citeyear` and biblatex citation/declaration signatures; makeidx, imakeidx, splitidx, indextools, index, idxlayout, showidx |

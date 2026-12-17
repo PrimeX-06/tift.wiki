@@ -2,7 +2,7 @@
 
 Each contiguous group of selected table rows gets its own column widths. A wide cell outside the selection adds no padding inside it. Full-width `\multicolumn` rows are excluded from data-column width measurement by default. Set `alignment.allow-full-span-overflow = false` to include those rows in width measurement. Starred mathtools matrices honor their explicit `[l]`, `[c]` or `[r]` alignment option.
 
-Use table alignment to make `&` separators and cell contents line up in the source. By default, `alignment.justification = "columns"` reads each column's alignment from the table header. Set a named rule to change one environment.
+Use table alignment to make `&` separators and cell contents line up in the source. By default, `alignment.justification = "columns"` reads each column's alignment from the table header. `alignment.align-row-terminators` and `alignment.align-last-row-terminator` control alignment of eligible row terminators. Set a named rule to change one environment.
 
 ```toml
 [alignment.rules.tabular]

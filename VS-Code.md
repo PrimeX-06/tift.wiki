@@ -1,6 +1,6 @@
 # tift for VS Code
 
-Use the tift extension as the default formatter for LaTeX and BibTeX. Version 0.1.5 includes tift 0.3.0 for Windows x64, Linux x64 (glibc), and Intel and Apple Silicon Macs. Install CLI 0.3.0 separately for the latest command-line formatter. Use VS Code 1.110 or later.
+Use the tift extension as the default formatter for LaTeX and BibTeX. Version 0.1.7 bundles tift 0.4.0 for Windows x64, Linux x64 (glibc), and Intel and Apple Silicon Macs. Use VS Code 1.110 or later.
 
 ## Install
 
@@ -26,6 +26,8 @@ Run **Preferences: Open Workspace Settings (JSON)** and merge these settings to 
 ## Preview and apply formatting
 
 Run **Tift: Preview Formatting Changes** from the Command Palette to compare the current document, including unsaved edits, with the formatted result in a read-only diff. Run **Format Document** to apply formatting to the file, or **Format Selection** to format selected lines using the whole document as context. Set `editor.formatOnSave` to `false` for manual formatting only.
+
+Run **Tift: Apply Pangu Spacing** to apply Pangu spacing to the active TeX buffer while preserving its layout.
 
 ## Executable and configuration
 

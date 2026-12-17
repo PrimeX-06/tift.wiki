@@ -8,7 +8,7 @@ For linker errors, install the platform's native build tools. To select the mini
 
 ## A width setting has no effect
 
-`wrap.columns` and `--wrap-width` set the column budget. Enable prose wrapping with `wrap.mode = "wrap"` / `--wrap` to retain old line boundaries, or `wrap.mode = "rewrap"` / `--rewrap` to join old lines before wrapping. Inline math, literals, or unsupported arguments may exceed the target width. Displayed formulas use the width independently while `[math] enabled = true`.
+`wrap.columns` and `--wrap-width` set the column budget. Enable prose wrapping with `wrap.mode = "wrap"` / `--wrap` to retain existing line boundaries, `wrap.mode = "stable"` / `--stable-wrap` to carry overflow while retaining later breaks, or `wrap.mode = "rewrap"` / `--rewrap` to join lines before wrapping. Inline math, literals, or unsupported arguments may exceed the target width. Displayed formulas use the width independently while `[math] enabled = true`.
 
 Built-in key lists such as `\pgfkeys` use `wrap.columns`. For other selected arguments, enable prose wrapping to apply the shared width or use `mode = "expand"` to request multiline layout. A named `mode = "preserve"` rule keeps the selected argument layout. A rule that changes only `mode` inherits the built-in argument selector. For example, `[arguments.rules.includegraphics]` with `mode = "expand"` targets the optional graphics settings. [Command argument layout](Configuration#command-argument-layout)
 

@@ -38,6 +38,6 @@ Diagnostics refer to locations in the original file. Invalid encoding and incomp
 
 ## Rust integration
 
-`tift::source_model::SourceModel` provides source spans, declarations, environment boundaries, and diagnostics for UTF-8 input. `SourceModel::parse_bytes` accepts arbitrary bytes and reports encoding diagnostics. Both forms support exact source reconstruction.
+`tift::source_model::SourceModel` exposes source spans, command and environment declarations, condition regions, rule history, document class, protected and opaque ranges, and diagnostics. `SourceModel::parse_bytes` accepts arbitrary bytes and reports encoding diagnostics. Both forms support exact source reconstruction. See the [public API overview](Library-API).
 
 See the [library guide](Library-API) for formatter integration and result handling, and [project context](Project-Context) for local imports and custom syntax.

@@ -86,11 +86,14 @@ Unknown or conflicting effective declarations, invalid byte sequences, BOM confl
 | `--stable-wrap` | Carry overflowing words onto the following prose line, preserving later breaks where possible |
 | `--rewrap` | Join eligible old prose lines, then wrap them to the configured width |
 | `--no-wrap` | Preserve prose line breaks |
+| `--pangu-only` | Apply only Pangu spacing to a single TeX document read from stdin |
 | `--wrap-width N` | Set a positive prose/display width; enable prose reflow separately |
 | `--modify-line-breaks` | Enable configured structural break rules |
 | `--replacement-only` | Run replacement stages without other formatting |
 
 `--config` conflicts with `--no-config`; `--wrap`, `--rewrap`, `--stable-wrap`, and `--no-wrap` are mutually exclusive. `--show-config` excludes formatting and trace modes. It accepts a virtual path and reports configuration sources, matched overrides, and exclusions. Root comments and source declarations are resolved during actual formatting.
+
+`--pangu-only` requires one `-` stdin input and cannot be combined with line selection or layout options.
 
 Run `tift --dump-config > tift.toml` to generate an editable default configuration. This command runs on its own. The generated file omits unset values and package-derived lists so built-in package support stays active.
 

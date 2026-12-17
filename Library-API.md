@@ -1,12 +1,14 @@
 # Rust library API
 
-Compile a configuration once and pass it with a `DocumentInput`, file kind, and trace level to `format_input`. The returned `FormatReport` contains the formatted output and the requested trace records. Check diagnostics before treating the result as a successful format.
+Compile a configuration once and pass it with a `DocumentInput`, file kind, and trace level to `format_input`. The returned `FormatReport` contains the formatted output and requested trace records. Check diagnostics before treating the result as a successful format.
+
+The public configuration modules expose the policy enums `argument_layout::ArgumentsMode`, `wrap::WrapMode`, `wrap::LongWordsMode`, `bibtex::NameCase`, and `bibtex::ValueDelimiters`. TOML uses their documented string values. `wrap::WrapMode::Stable` carries overflow while retaining later prose breaks.
 
 ## Dependency and full-document formatting
 
 ```toml
 [dependencies]
-tift = "0.3.0"
+tift = "0.4.0"
 ```
 
 ```rust

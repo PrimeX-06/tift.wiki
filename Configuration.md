@@ -78,9 +78,9 @@ Alignment defaults to enabled for common table, matrix, and aligned math environ
 | `align-decimals` | `true` | Align decimal mantissas in supported numeric columns |
 | `align-by-section` | `false` | Measure table sections independently |
 | `wrap-rows` | `false` | Fold wide table rows at outer cell boundaries using `wrap.columns` |
-| `tikzcd-arrows` | `false` | Put outgoing arrows of a diagram node on separate lines |
-| `align-row-breaks` | `true` | Align row terminators |
-| `align-last-row-break` | `true` | Include the final row terminator |
+| `tikzcd-arrows` | `true` | Put multiple outgoing arrows of a diagram node on separate lines |
+| `align-row-terminators` | `true` | Align eligible row terminators |
+| `align-last-row-terminator` | `true` | Include the final row terminator |
 | `align-content-after-row-break` | `false` | Align content after row terminators |
 | `spaces-after-row-break` | `1` | Spacing before trailing content |
 | `format-children` | `true` | Format nested eligible alignment blocks |
@@ -433,7 +433,7 @@ To use declarations from the main file when formatting a chapter, place a root c
 
 ## Comments
 
-`comments.wrap` reflows comment-only lines and long trailing comments during prose wrapping. `comments.align-trailing` aligns consecutive spaced end-of-line comments at the same indentation. Both options default to `false`.
+`comments.wrap` independently reflows comment-only lines and long trailing comments; prose wrapping does not need to be enabled. `comments.align-trailing` aligns consecutive spaced end-of-line comments at the same indentation. Both options default to `false`.
 
 ## Whitespace and output
 
@@ -480,7 +480,7 @@ These options belong under `[bibtex]` and apply to standalone `.bib` files and e
 | `normalize-chinese-names` | `false` | Write recognized Chinese personal names in family, given order |
 | `case-sensitive` | `false` | Case-sensitive sorting when enabled |
 
-For optional metadata edits, enable `bibtex.cleanup.enabled` and choose individual operations. The [cleanup reference](BibTeX#optional-data-cleanup) lists all switches, the author limit, and the handling of duplicate records.
+Each enabled option under `[bibtex.cleanup]` applies independently. The [cleanup reference](BibTeX#optional-data-cleanup) lists the operations, author limit, and handling of duplicate records.
 
 ## Embedded files
 

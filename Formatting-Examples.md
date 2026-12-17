@@ -282,6 +282,33 @@ By default, tift aligns the columns of literal whitespace-separated data in `\ad
 
 Set `breaks.pgfplots-tables = false` to keep the original rows. External files and macro data sources retain their data layout. Inline CSV table data has its own reader and aligns when `col sep=comma,trim cells=true` are both explicit.
 
+### PGFPlots error-bar options
+
+Long static error-bar options in `\addplot` expand at the configured width. Assignment keys align, while coordinates keep their data layout.
+
+**Input**
+
+```tex
+\usepackage{pgfplots}
+\begin{axis}
+\addplot[error bars/.cd,y dir=both,y fixed=0.2,error bar style={line width=0.8pt,draw=black}] coordinates {(0,1) +- (0,0.1) (1,2) +- (0,0.2)};
+\end{axis}
+```
+
+**Output**
+
+```tex
+\usepackage{pgfplots}
+\begin{axis}
+  \addplot[
+    error bars/.cd,
+    y dir           = both,
+    y fixed         = 0.2,
+    error bar style = {line width=0.8pt,draw=black}
+  ] coordinates {(0,1) +- (0,0.1) (1,2) +- (0,0.2)};
+\end{axis}
+```
+
 ### Forest and qtree trees
 
 The default `trees.mode = "branches"` splits Forest and qtree branches and keeps short single-child chains together. Use `"expand"` for the fully expanded layout below.
@@ -317,6 +344,29 @@ mode = "expand"
 Set `forest = false` or `qtree = false` under `[trees]` to skip layout for a dialect. Labels, options and braced contents retain their contents.
 
 ## Command arguments
+
+### titlesec heading spacing
+
+With prose wrapping enabled, an over-width `\titlespacing` command places each spacing argument on its own line. The `titlesec` package must be loaded.
+
+**Input**
+
+```tex
+\usepackage{titlesec}
+\titlespacing{\section}{\dimexpr\parindent+1em+0.5\marginparsep\relax}{\dimexpr2ex plus 0.5ex minus 0.2ex plus 1pt\relax}{\dimexpr1ex plus 0.2ex plus 0.5em\relax}[\dimexpr\marginparwidth+\marginparsep\relax]
+```
+
+**Output** (for example, with `tift --wrap --print sample.tex`)
+
+```tex
+\usepackage{titlesec}
+\titlespacing
+  {\section}
+  {\dimexpr\parindent+1em+0.5\marginparsep\relax}
+  {\dimexpr2ex plus 0.5ex minus 0.2ex plus 1pt\relax}
+  {\dimexpr1ex plus 0.2ex plus 0.5em\relax}
+  [\dimexpr\marginparwidth+\marginparsep\relax]
+```
 
 ### Nested key/value and image options
 

@@ -34,9 +34,9 @@ Choose a `wrap.mode` according to how much of a paragraph you want to reflow. Th
 
 For example, `tift --diff --rewrap --wrap-width 88 main.tex` previews paragraphs reflowed to 88 columns. Inline formulas stay together. A reference such as `Section \ref{sec:intro}` and a quantity such as `250 ms` stay together when they fit. An indivisible expression can exceed the width.
 
-Repeated prose spaces collapse by default. Set `wrap.collapse-spaces = false` to preserve them. Description labels and paragraph titles accept `wrap.description-mode` and `wrap.paragraph-mode` with `"inline"`, `"hanging"`, or `"auto"`. Package-aware prose wrapping covers visible `\href` text, simple `\blockquote` and `\foreignquote` bodies, selected todo and change commands, glossary descriptions, and long amsthm theorem notes.
+Repeated prose spaces collapse by default. Set `wrap.collapse-spaces = false` to preserve them. Description labels and paragraph titles accept `wrap.description-mode` and `wrap.paragraph-mode` with `"inline"`, `"hanging"`, or `"auto"`. Package-aware prose wrapping covers listing captions, list-item text, visible `\href` text, simple `\blockquote` and `\foreignquote` bodies, selected todo and change commands, glossary descriptions, and long amsthm theorem notes.
 
-Enable `sentences.enabled` to start sentences on separate source lines. Enable `comments.wrap` to include ordinary comments in prose wrapping. Comment markers and list indentation follow the wrapped text, and arara directives keep their lines. [Prose and comment example](Formatting-Examples#text-wrapping-comments-and-sentences)
+Enable `sentences.enabled` to start sentences on separate source lines. Enable `comments.wrap` independently to reflow comment-only lines and long trailing comments, even when prose wrapping is disabled. Comment markers and list indentation follow the wrapped text, and arara directives keep their lines. [Prose and comment example](Formatting-Examples#text-wrapping-comments-and-sentences)
 
 ## Command arguments
 
