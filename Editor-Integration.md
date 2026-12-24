@@ -45,8 +45,10 @@ repos:
         entry: tift --check
         language: system
         types: [file]
-        files: '(?i)\.(tex|ltx|drv|tikz|sty|def|cfg|fd|cls|clo|bbx|cbx|lbx|dbx|bib|bst|dtx|fdd|ins)$'
+        files: '(?i)\.(tex|ltx|drv|tikz|sty|def|cfg|fd|cls|clo|lco|bbx|cbx|lbx|dbx|bib|bst|ist|dtx|fdd|ins)$'
 ```
+
+For projects with text-only PGF files, add `pgf|` alongside `tikz|` in the pattern. Binary PGF images share that extension.
 
 Install the hook with `pre-commit install`. Run `pre-commit run --all-files` to check the repository. This hook requires an installed tift executable. Change `entry` to `tift` if your preferred hook writes formatting before a commit.
 
@@ -64,7 +66,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.99.1
       - name: Install tift
-        run: cargo install tift --version 0.4.0 --locked --registry crates-io
+        run: cargo install tift --version 0.5.0 --locked --registry crates-io
       - name: Check formatting
         run: tift --no-cache --check .
 ```

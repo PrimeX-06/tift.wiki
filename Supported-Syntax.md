@@ -29,11 +29,11 @@ Definition and style files receive package source handling, including internal `
 | Tables and math | `tabular`, `tabular*`, long tables, amsmath, mathtools, tabularray, NiceArray/NiceMatrix, `tikzcd`, and TikZ matrix bodies |
 | Drawing | PGF/TikZ paths, literal foreach, PGFPlots including static error-bar options, pgfgantt, common diagram utilities, PSTricks/PGF environments |
 | Code and literal data | verbatim, FancyVerb/fvextra, listings, minted, moreverb, tcolorbox code factories, PythonTeX, newverbs, codehigh, scontents, filecontents, luacode/luadraw, and algorithmic/algpseudocode |
-| Code layout | Algorithm2e statements, expl3 definitions, l3keys and kvoptions definition bodies; `.dtx` and `.ins` docstrip source layout |
+| Code layout | Algorithm2e statements, expl3 definitions, variants and callbacks, l3keys and kvoptions definition bodies; `.dtx` and `.ins` docstrip source layout |
 | Commands and branches | Complete xparse signatures and processors, etoolbox patches and hooks, iftex/ifpdf/ifxetex/ifluatex switches and xifthen tests |
 | Layout and floats | minipage, adjustbox, framed/mdframed, wrapfig, multicol, paracol, titlesec heading spacing, subcaption/subfig, caption headers, textpos positioned text, fancybox wrappers |
 | Typography and annotations | epigraph, lettrine, relsize, makecell, pifont, cancel, diagbox, marginnote, nicefrac/xfrac, ulem, afterpage and manyfoot setup |
-| Lists and documents | standard lists, supported theorem wrappers, Beamer/ltx-talk, exam-zh, ElegantBook/ElegantPaper/ElegantNote |
+| Lists and documents | standard lists, Fitch subproofs, struktex diagrams, supported theorem wrappers, Beamer/ltx-talk, exam-zh, ElegantBook/ElegantPaper/ElegantNote |
 | Bibliography and indexing | natbib `citet/citep/citeauthor/citeyear` and biblatex citation/declaration signatures; makeidx, imakeidx, splitidx, indextools, index, idxlayout, showidx |
 | References and terminology | varioref, zref-user, xr-hyper, glossaries, glossaries-extra, acro, acronym, prettyref, fancyref, bibunits |
 | Language, theorem and review tools | babel, polyglossia, translations, environ, thmtools, ntheorem, thmbox, todonotes, changes, fixme |
@@ -101,6 +101,8 @@ Literal `\lynewenvironment` declarations supply the custom music environment's h
 
 ## Formatting controls
 
+When migrating to 0.5.0, replace `% tex-fmt: off`, `% tex-fmt: on` and `% tex-fmt: skip` with the corresponding `% tift:` directives in TeX and BibTeX. The old prefix now marks ordinary comments.
+
 ```tex
 % tift: off
   literal source stays here
@@ -151,7 +153,7 @@ Safe LaTeX definition bodies receive indentation while text and reflow-sensitive
 
 Known literal conditionals include `\iftrue`, `\iffalse`, `\ifnum`, `\ifdim`, `\ifodd`, and integer `\ifcase`. Literal numeric operands, dimensions, `\unless`, and supported aliases constrain inactive branches. Exact listings switches such as `\lst@ifdisplaystyle` retain both possible branches unless a local assignment determines their meaning. Unknown outcomes retain the smallest interval needed for possible structures to agree. Active source still receives structural validation.
 
-Literal constructed command names and zero-argument macro values support bounded inference. Parameterized expansion, registers with unknown values, arbitrary execution, and complex dynamic package loading require explicit syntax or protection. Recognized expl3 regions receive dedicated formatting by default; `code.expl3 = false` preserves them. Dynamic catcode regions remain conservatively protected and may produce warnings. See [code and docstrip formatting](Code-Formatting) for options and examples.
+Literal constructed command names and zero-argument macro values support bounded inference. The [source model](Source-Analysis#syntax-trees-and-macro-forwarding) can also follow simple parameterized wrappers that forward a single call. General macro expansion, registers with unknown values, arbitrary execution, and complex dynamic package loading require explicit syntax or protection. Recognized expl3 regions receive dedicated formatting by default; `code.expl3 = false` preserves them. Dynamic catcode regions remain conservatively protected and may produce warnings. See [code and docstrip formatting](Code-Formatting) for options and examples.
 
 ## Current limits
 

@@ -36,6 +36,14 @@ Verbatim content, recorded data, and delayed definitions retain their intended c
 
 Diagnostics refer to locations in the original file. Invalid encoding and incomplete structure produce diagnostics while retaining the input. Preview changes with `tift --diff main.tex`, and inspect effective settings with `tift --show-config main.tex`.
 
+## Syntax trees and macro forwarding
+
+`SourceModel::latex_tree()` builds a LaTeX tree on demand. Each node records its full source span, inner body, parent and boundary resolution. The underlying `tree.cst` retains TeX tokens, scopes, comments and lexical errors. Both layers use byte offsets in the same source snapshot.
+
+For example, `\newcommand{\swap}[2]{\frac{#2}{#1}}` forwards `\swap{a}{b}` to `\frac` with reversed arguments. For this step, `inputs` is `[Some(1), Some(0)]`. Each slot points back to the original call, even across several wrappers. A constant or absent argument gives `None`.
+
+A call can have known argument boundaries while its replacement remains uncertain. Check `Expansion::resolution` separately from the node's `resolution`. A cycle or exhausted analysis budget can leave a partial chain. [Rust example](Library-API#inspecting-source)
+
 ## Rust integration
 
 `tift::source_model::SourceModel` exposes source spans, command and environment declarations, condition regions, rule history, document class, protected and opaque ranges, and diagnostics. `SourceModel::parse_bytes` accepts arbitrary bytes and reports encoding diagnostics. Both forms support exact source reconstruction. See the [public API overview](Library-API).

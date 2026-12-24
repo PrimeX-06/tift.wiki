@@ -40,6 +40,7 @@ Find the setting for the part of the source you want to change. Field names use 
 | `indent.preamble` | `false` | Format structural indentation inside the preamble |
 | `indent.maximum` | unset | Limit total indentation columns; tabs count as `indent.width` |
 | `indent.categories.<category>` | category defaults | Indentation rule for a structural category |
+| `indent.fitchproof` | `true` | Indent balanced subproofs in the Fitch package's `fitchproof` environment |
 | `indent.algpseudocode` | `true` | Indent matched control flow inside an `algorithmic` environment |
 | `indent.beamer-onslide` | `true` | Indent text following standalone `\onslide` declarations in ordinary Beamer frames |
 | `indent.beamer-columns`, `indent.beamer-overprint` | `true` | Indent standalone columns and overlay declarations |
@@ -51,6 +52,8 @@ Each rule accepts `additional`, `width`, and `indent`. `additional = false` supp
 Categories are `environment`, `verbatim`, `command`, `mandatory-argument`, `optional-argument`, `group`, `named-group`, `key-value`, `condition`, `loop`, `tikz-path`, `item`, `heading`, and `special`. Math delimiters use special blocks named `displayMath`, `inlineMath`, `$`, or `$$`. BibTeX entry indentation uses the `bibtex` category and the entry type as its name.
 
 ## TikZ paths and loops
+
+`whitespace.tikz = true` normalizes spacing in recognized paths, options and PGF expressions and aligns path elements. It also allows long option lists and child branches to wrap. Set it to `false` to disable this pass. The separate `breaks.tikz-paths` switch enables width-based path splitting and defaults to `false`.
 
 TikZ paths use `tikz-path` for continuation indentation and structural break settings. Path command names such as `draw` and `node` accept individual overrides. The default separates complete statements at their outer semicolons; options, coordinates and node text keep their internal syntax. `[indent.categories.tikz-path] additional = false` disables the extra continuation level. An explicit `[breaks.categories.tikz-path]` rule replaces automatic path boundaries; setting `begin` and `after` to `"preserve"` retains their original line boundaries.
 
@@ -491,9 +494,10 @@ Under `[embedded]`, `filecontents = "bibtex"` (default) formats `.bib` payloads.
 | Field | Default | Behavior |
 |---|---|---|
 | `code.algorithm2e` | `true` | Expand recognized braced algorithm2e control flow and separate statements |
+| `code.body-style` | `"latex3"` | Place opening braces of structured expl3 and algorithm2e bodies. Choose `"latex3"`, `"inline"`, `"newline"` or `"preserve"`. [Body style](Code-Formatting#body-style) |
 | `code.expl3` | `true` | Format recognized expl3 code regions and definitions |
 
-`.dtx` and `.ins` files select docstrip layout automatically. Documented TeX margins, guards, and installation preambles retain their roles. The code options also apply to eligible regions in ordinary TeX, style, and class files and can each be disabled. Dedicated layout protects formula source while laying out code and uses the configured indentation width. Native named indentation, structural breaks, argument layout, and column-spec alignment currently apply to ordinary TeX stages; the docstrip code layer uses the native code printer. See [code and docstrip formatting](Code-Formatting) for coverage and examples.
+`.dtx` and `.ins` files select docstrip layout automatically. Documented TeX margins, guards, and installation preambles retain their roles. The code options also apply to eligible regions in ordinary TeX, style, and class files and include independent switches for algorithm2e and expl3. Dedicated layout protects formula source while laying out code and uses the configured indentation width. Native named indentation, structural breaks, argument layout, and column-spec alignment currently apply to ordinary TeX stages; the docstrip code layer uses the native code printer. See [code and docstrip formatting](Code-Formatting) for coverage and examples.
 
 ## Formula layout
 

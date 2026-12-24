@@ -1,6 +1,6 @@
 # tift documentation
 
-Current CLI release: **0.4.0**. See the [release notes](https://github.com/PrimeX-06/tift/releases/tag/v0.4.0).
+This guide covers **tift 0.5.0**, bundled with the [VS Code extension](VS-Code) **0.1.8**. See the [release notes](https://github.com/PrimeX-06/tift/releases/tag/v0.5.0).
 
 tift formats LaTeX documents, bibliographies and TeX package sources. To see what it would change in a paper, run `tift --diff main.tex`. To try a snippet in your browser, open the [playground](https://primex-06.github.io/tift/#playground).
 

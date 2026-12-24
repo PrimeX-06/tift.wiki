@@ -8,7 +8,7 @@ The public configuration modules expose the policy enums `argument_layout::Argum
 
 ```toml
 [dependencies]
-tift = "0.4.0"
+tift = "0.5.0"
 ```
 
 ```rust
@@ -31,6 +31,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 ```
 
 Rust 1.99.1 is the minimum version. `Config::default()` selects built-in settings. `Config::from_toml` parses values; `compile_config` and `CompiledConfig::new` validate and compile rules. Reuse compiled configuration across documents.
+
+## Migrating Rust configuration to 0.5.0
+
+Update exhaustive struct literals with `code_layout::CodeConfig::body_style` (`code_layout::CodeBodyStyle::Latex3`), `config::WhitespaceConfig::tikz` (`true`) and `config::IndentConfig::fitchproof` (`true`). Structs initialized with `..Default::default()` inherit these values. [TOML reference](Configuration)
 
 ## Public types
 
@@ -56,6 +60,34 @@ Diagnostic spans are byte ranges; respect UTF-8 boundaries when displaying excer
 Structural errors return the original source bytes in `FormatOutput.text` with error diagnostics. A later-stage structural failure rolls the complete file back and discards its edit trace. Replacement execution failures remain `FormatError` results. An unchanged error result counts as unsuccessful formatting.
 
 `source_model::SourceModel::analyze` exposes the immutable source, lexical partition, declarations, signatures and resolved rules used by formatting. `reconstruct()` reproduces the input bytes. `SourceModel::parse_bytes` accepts arbitrary bytes, including invalid UTF-8, and reports encoding errors through a `ByteSourceModel`. See [source analysis](Source-Analysis) for alias inference and rule precedence.
+
+## Inspecting source
+
+```rust
+use tift::{CompiledConfig, Config, source_model::SourceModel};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = CompiledConfig::new(Config::default())?;
+    let source = r"\newcommand{\swap}[2]{\frac{#2}{#1}}\swap{a}{b}";
+    let model = SourceModel::analyze(source, &config);
+    let tree = model.latex_tree();
+    let offset = source.rfind(r"\swap").unwrap();
+    println!("{:?}", tree.cst.token_at(offset));
+    for node in tree.at(offset) {
+        println!("{:?} {:?}", node.kind, node.span);
+    }
+    for call in model.invocations() {
+        if let Some(expansion) = &call.expansion {
+            for step in &expansion.steps {
+                println!("{} {:?}", step.target, step.inputs);
+            }
+        }
+    }
+    Ok(())
+}
+```
+
+Use `tree.nodes()` for the full node list and `tree.children(index)` for direct descendants. [Interpreting forwarding steps](Source-Analysis#syntax-trees-and-macro-forwarding)
 
 ## Selected lines
 

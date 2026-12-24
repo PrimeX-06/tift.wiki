@@ -1,6 +1,6 @@
 # tift for VS Code
 
-Use the tift extension as the default formatter for LaTeX and BibTeX. Version 0.1.7 bundles tift 0.4.0 for Windows x64, Linux x64 (glibc), and Intel and Apple Silicon Macs. Use VS Code 1.110 or later.
+Use the tift extension as the default formatter for LaTeX and BibTeX. Version 0.1.8 bundles tift 0.5.0 for Windows x64, Linux x64 (glibc), and Intel and Apple Silicon Macs. Use VS Code 1.110 or later.
 
 ## Install
 

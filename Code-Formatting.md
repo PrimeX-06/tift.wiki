@@ -9,16 +9,32 @@
 
 The three Boolean switches above are enabled by default. The algorithm2e and expl3 code layouts indent with spaces using `indent.width`.
 
+## Body style
+
+`code.body-style` controls the opening brace of recognized structured bodies in both algorithm2e and expl3. To start each such body on a new line, use this setting in `tift.toml`.
+
+```toml
+[code]
+body-style = "newline"
+```
+
+| Value | Opening brace |
+|---|---|
+| `"latex3"` (default) | Keep short bodies on the call line and move long bodies to the next line. |
+| `"inline"` | Keep the brace on the call line. The body can still span multiple lines. |
+| `"newline"` | Start the brace on the next line. |
+| `"preserve"` | Follow the source placement of the brace. The printer still formats the body. |
+
 ## algorithm2e
 
 `code.algorithm2e` selects `algorithm`, `algorithm*`, `algorithm2e`, `algorithm2e*`, `algocf`, and `algocf*`. Known braced control-flow bodies receive structural layout:
 
 ```tex
 \begin{algorithm}
-    \For{$i = 1$}{
-        Read $x_i$\;
-        Update $s = s + x_i$\;
-    }
+  \For{$i = 1$}{
+    Read $x_i$\;
+    Update $s = s + x_i$\;
+  }
 \end{algorithm}
 ```
 
@@ -38,13 +54,14 @@ Stored algpseudocode segments carry validated block indentation across `\algstor
 
 ```tex
 \ExplSyntaxOn
-\cs_new:Npn \sample:n #1
-    {
-        \tl_set:Nn \l_tmpa_tl {#1}
-        \msg_info:nn {sample} {ready}
-    }
+\cs_new:Npn \sample:n #1 {
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \msg_info:nn {sample} {ready}
+  }
 \ExplSyntaxOff
 ```
+
+The printer follows recognized user-defined signatures, including xparse arguments and expl3 variants. It indents nested conditionals, loops and callback bodies according to their argument roles.
 
 The enabled stage uses expl3's ignored source whitespace. Expl3 protection applies when the switch is disabled. Dynamic catcode regions, literal content, configured raw regions, and formatting directives remain protected.
 

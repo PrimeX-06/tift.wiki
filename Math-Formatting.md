@@ -51,7 +51,7 @@ Use `math.wrap` to choose how eligible display bodies handle line breaks:
 |---|---|
 | `"preserve"` | Keep authored line boundaries |
 | `"single-line"` | Join eligible display bodies onto one line |
-| `"break"` | Wrap at safe top-level operators; the default |
+| `"break"` | Wrap at safe operators according to nesting and priority; the default |
 
 ```toml
 [math]
@@ -63,7 +63,7 @@ break-priority = ["relation", "additive"]
 
 With `math.wrap = "break"`, long single-formula displays use `wrap.columns` even when prose line breaks are preserved. Eligible breaks include operators inside parentheses and division slashes. The formatter uses the available width and configured operator priorities. Inline formulas, scripts and fraction arguments stay together. `\cdot` stays with its multiplicative term under the default policy. An explicit `multiplicative` preference enables a break before it. `\mid` protects its following condition relations.
 
-Multiline `substack` and related stack commands expand at top-level row separators when the display needs the available width. Nested row separators remain inside their argument. Aligned cells in `aligned`, `alignedat`, and related environments use the same math wrapping rules while preserving their outer column structure. Inter-equation prose in aligned displays gets its own line.
+Multiline `substack` and related stack commands expand at top-level row separators when the display needs the available width. Nested row separators remain inside their argument. Aligned cells in `aligned`, `alignedat`, and related environments use the same math wrapping rules while preserving their outer column structure. In mathtools displays, tift recognizes the alignment marker inside `\Aboxed{a &= b}` when aligning the equation with adjacent rows. Inter-equation prose in aligned displays gets its own line.
 
 Display body indentation follows `indent.rules.displayMath`, `indent.rules.'$$'`, or the corresponding environment rule such as `indent.rules.equation`. Comments, explicit row breaks, protected source, and incomplete sized-delimiter pairs retain their necessary boundaries. Atomic expressions can exceed the configured width.
 
